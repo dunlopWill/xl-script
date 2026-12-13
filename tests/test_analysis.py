@@ -5,7 +5,7 @@ import logging
 import pytest
 
 from xl_script import cli
-from xl_script.analysis import CATALOGUE, KNOWN_FUNCTIONS, check, complete
+from xl_script.analysis import CATALOGUE, KNOWN_FUNCTIONS, check, complete, signature_at
 
 
 @pytest.fixture(autouse=True)
@@ -171,6 +171,55 @@ def test_complete_ignores_variables_defined_later():
 @pytest.mark.parametrize("text", ["# su", 'LEN("su'])
 def test_no_completions_in_comments_or_text(text):
     assert complete(text, 1, len(text)) == []
+
+
+def test_complete_includes_variables_already_defined():
+    assert complete("pri", 1, 3, ["Price"])[0].label == "Price"
+
+
+def test_complete_puts_common_functions_first():
+    labels = [item.label for item in complete("s", 1, 1)]
+
+    assert labels.index("SUM") < labels.index("SCAN")
+
+
+@pytest.mark.parametrize(
+    ("before", "name", "argument"),
+    [
+        ("ROUND(", "ROUND", "number"),
+        ("x = round(1.5, ", "ROUND", "num_digits"),
+        ("ROUND(SUM(1, 2), ", "ROUND", "num_digits"),
+        ("ROUND(SUM(1", "SUM", "number1"),
+        ("ROUND((1 + 2", "ROUND", "number"),
+        ("LARGE({1,2,3", "LARGE", "array"),
+        ("LARGE({1,2,3}, ", "LARGE", "k"),
+        ("SUM(1, 2, 3, 4, 5", "SUM", "..."),
+        ('LEFT("a, (b', "LEFT", "text"),
+        ('LEFT("a, (b", ', "LEFT", "[num_chars]"),
+    ],
+)
+def test_signature_at(before, name, argument):
+    found = signature_at(before, 1, len(before))
+
+    assert found and found.active is not None
+    assert (found.name, found.args[found.active]) == (name, argument)
+
+
+def test_signature_at_with_too_many_arguments():
+    found = signature_at("ROUND(1, 2, ", 1, 12)
+
+    assert found and found.active is None
+
+
+@pytest.mark.parametrize("before", ["", "1 + ", "ROUND(1, 2)", "(1 + ", "# ROUND(", "SUMM(", "ROUND(STDEV("])
+def test_no_signature(before):
+    assert signature_at(before, 1, len(before)) is None
+
+
+def test_signature_at_uses_the_cursor_position():
+    found = signature_at("x = 1\nROUND(1, 2)", 2, 7)
+
+    assert found and found.active == 0
 
 
 def test_complete_hides_internal_functions():

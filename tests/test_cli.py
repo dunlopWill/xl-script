@@ -11,6 +11,7 @@ runner = CliRunner()
 @pytest.fixture(autouse=True)
 def clear_names():
     cli.names.clear()
+    cli.spellings.clear()
 
 
 def test_runs_script_file(tmp_path):
@@ -113,3 +114,18 @@ def test_repl_explains_mistakes_and_carries_on():
         "Error: `total` isn't defined yet",
         "60.0",
     ]
+
+
+def test_repl_suggests_variables_as_they_were_typed():
+    result = runner.invoke(cli.app, [], input="Price = 20\nprise\n\n")
+
+    assert "Did you mean `Price`?" in result.output
+
+
+def test_repl_runs_each_pasted_line(monkeypatch, capsys):
+    pasted = iter(["# Order\nprice = 20\n\nprice * 3", ""])
+    monkeypatch.setattr(cli, "line_reader", lambda: lambda: next(pasted))
+
+    cli.repl()
+
+    assert capsys.readouterr().out == "60.0\n"

@@ -1,7 +1,6 @@
 """Console script for xl_script."""
 
 import sys
-import warnings
 from pathlib import Path
 from typing import Annotated
 
@@ -12,8 +11,6 @@ from formulas.functions import Array
 from rich.console import Console
 
 from xl_script.analysis import check, split_assignment
-
-warnings.filterwarnings("ignore", category=SyntaxWarning)
 
 # -------------------------------------------------------
 # TRIM fix
@@ -27,6 +24,7 @@ formulas.get_functions()["TRIM"] = lambda x: np.vectorize(excel_trim, otypes=[ob
 # --------------------------------------------------------
 
 names = {}
+spellings = {}  # How each name was typed, because `names` is in uppercase.
 
 
 def run_line(line):
@@ -35,12 +33,17 @@ def run_line(line):
     result = f(*[names[n] for n in f.inputs])
     if name:
         names[name.upper()] = result
+        spellings[name.upper()] = name
     else:
         print(result)
 
 
+def variable_names():
+    return [spellings.get(name, name) for name in names]
+
+
 def find_mistakes(path, text):
-    return [f"{path}:{found.line}:{found.start + 1}: {found.message}" for found in check(text, names)]
+    return [f"{path}:{found.line}:{found.start + 1}: {found.message}" for found in check(text, variable_names())]
 
 
 def run_file(path):
@@ -66,16 +69,36 @@ def check_file(path):
     return not mistakes
 
 
+def run_repl_line(line):
+    line = line.strip()
+    if not line or line.startswith("#"):
+        return
+    if mistakes := check(line, variable_names()):
+        for found in mistakes:
+            print("Error:", found.message)
+        return
+    try:
+        run_line(line)
+    except Exception as e:
+        print("Error:", repr(e))
+
+
+def line_reader():
+    """Return a function that asks for input, with completion if this is a terminal."""
+    if not (sys.stdin.isatty() and sys.stdout.isatty()):
+        return lambda: input("> ")
+    # Imported here because running a script doesn't need it.
+    from xl_script.prompt import create_prompt
+
+    return create_prompt(variable_names).prompt
+
+
 def repl():
-    while line := input("> "):
-        if mistakes := check(line, names):
-            for found in mistakes:
-                print("Error:", found.message)
-            continue
-        try:
-            run_line(line)
-        except Exception as e:
-            print("Error:", repr(e))
+    read = line_reader()
+    while text := read():
+        # Pasting several lines into a terminal gives them all at once.
+        for line in text.splitlines():
+            run_repl_line(line)
 
 
 app = typer.Typer()

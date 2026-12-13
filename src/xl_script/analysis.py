@@ -6,6 +6,7 @@ Lines are numbered from 1. Columns are counted from 0, so `line[start:end]` is t
 import difflib
 import json
 import re
+import warnings
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from importlib.resources import files
@@ -34,6 +35,16 @@ class Item:
 
 
 @dataclass(frozen=True)
+class Signature:
+    """Help for the function call around the cursor. `active` is the index in `args` of the argument being typed."""
+
+    name: str
+    args: list[str]
+    active: int | None  # None if there are too many arguments.
+    description: str
+
+
+@dataclass(frozen=True)
 class Function:
     """Help for a function. Arguments in [brackets] are optional, and "..." means any number more."""
 
@@ -55,10 +66,17 @@ CATALOGUE = {
     for name, entry in json.loads(files("xl_script").joinpath("functions.json").read_text(encoding="utf-8")).items()
 }
 
+# `formulas` has code that Python warns about the first time it is loaded, which get_functions() does below.
+warnings.filterwarnings("ignore", category=SyntaxWarning)
+
 # Copied at import, because `formulas` adds unknown names to its own dictionary when a script uses them.
 # LET and LAMBDA are handled by its parser instead of being listed.
 KNOWN_FUNCTIONS = frozenset(formulas.get_functions()) | {"LET", "LAMBDA"}
-SUGGESTED_FUNCTIONS = sorted(name for name in KNOWN_FUNCTIONS if not name.startswith("_") and name != "DUMMYFUNCTION")
+# Common functions come first.
+SUGGESTED_FUNCTIONS = sorted(
+    (name for name in KNOWN_FUNCTIONS if not name.startswith("_") and name != "DUMMYFUNCTION"),
+    key=lambda name: (name not in CATALOGUE, name),
+)
 
 TOKEN = re.compile(
     r"""
@@ -116,16 +134,24 @@ def check(text: str, defined: Iterable[str] = ()) -> list[Diagnostic]:
     return diagnostics
 
 
-def complete(text: str, line: int, col: int) -> list[Item]:
-    """Return the variables and functions that could be typed at a position, variables first."""
+def word_before(text: str) -> str:
+    """Return the unfinished name at the end of some text, which a completion would replace."""
+    match = re.search(r"[\w.]*$", text)
+    return match.group() if match else ""
+
+
+def complete(text: str, line: int, col: int, defined: Iterable[str] = ()) -> list[Item]:
+    """Return the variables and functions that could be typed at a position, variables first.
+
+    `defined` is the names of variables that are already set.
+    """
     lines = text.split("\n")
     before = lines[line - 1][:col]
     if before.lstrip().startswith("#") or before.count('"') % 2:
         return []
-    word = re.search(r"[\w.]*$", before)
-    prefix = word.group().upper() if word else ""
+    prefix = word_before(before).upper()
 
-    variables = {}
+    variables = {name.upper(): name for name in defined}
     for earlier in lines[: line - 1]:
         name, _ = split_assignment(earlier)
         if name:
@@ -137,6 +163,27 @@ def complete(text: str, line: int, col: int) -> list[Item]:
             entry = CATALOGUE.get(name)
             items.append(Item(name, "function", _signature(name), entry.doc if entry else ""))
     return items
+
+
+def signature_at(text: str, line: int, col: int) -> Signature | None:
+    """Return help for the innermost function call around a position, or None if there isn't any."""
+    before = text.split("\n")[line - 1][:col]
+    if before.lstrip().startswith("#"):
+        return None
+    tokens = _scan(before, 0)
+    # Ignore an unfinished string, because it could contain commas and parentheses.
+    unfinished = next((index for index, token in enumerate(tokens) if token.text == '"'), len(tokens))
+    _, unclosed = _walk_calls(tokens[:unfinished])
+    call = next((call for call in reversed(unclosed) if call), None)
+    if not call or call.name.text.upper() not in CATALOGUE:
+        return None
+
+    name = call.name.text.upper()
+    entry = CATALOGUE[name]
+    active = len(call.args) - 1
+    if active >= len(entry.args):
+        active = len(entry.args) - 1 if entry.max_args is None else None
+    return Signature(name, entry.args, active, entry.doc)
 
 
 def _check_line(line, name, expr, variables):
@@ -200,6 +247,11 @@ def _is_function(tokens, index):
 
 def _calls(tokens):
     """Return the function calls in a formula, with the tokens of each argument."""
+    return _walk_calls(tokens)[0]
+
+
+def _walk_calls(tokens):
+    """Return every function call, and a stack of the brackets left open, outermost first."""
     calls = []
     stack: list[Call | None] = []  # None is a plain parenthesis or an array.
     for index, token in enumerate(tokens):
@@ -221,7 +273,7 @@ def _calls(tokens):
             stack.append(call)
         elif token.text in ("(", "{"):
             stack.append(None)
-    return calls
+    return calls, stack
 
 
 def _undefined_names(tokens, variables):
