@@ -3,6 +3,10 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
+name = "xl-script"
+version = "0.1.0"
+description = "A scripting language for busy professionals"
+readme = "README.md"
 authors = [{ name = "Will Dunlop", email = "willdunlop.ai@gmail.com" }]
 maintainers = [{ name = "Will Dunlop", email = "willdunlop.ai@gmail.com" }]
 classifiers = [
@@ -74,8 +78,3 @@ exclude_also = [
 [tool.uv]
 package = true
 default-groups = ["dev"]
-name = "xl-script"
-version = "0.1.0"
-description = "A scripting language for busy professionals"
-readme = "README.md"
-authors = [{ name = "Will Dunlop", email = "willdunlop.ai@gmail.com" }]
