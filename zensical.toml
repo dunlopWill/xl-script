@@ -1,13 +1,16 @@
 [project]
 site_name = "xl-script"
-site_url = "https://dunlopWill.github.io/xl_script/"
-repo_url = "https://github.com/dunlopWill/xl_script"
-repo_name = "dunlopWill/xl_script"
+site_url = "https://dunlopWill.github.io/xl-script/"
+repo_url = "https://github.com/dunlopWill/xl-script"
+repo_name = "dunlopWill/xl-script"
+
+extra_css = ["stylesheets/repl.css"]
 
 nav = [
     { "Home" = "index.md" },
     { "Installation" = "installation.md" },
     { "Usage" = "usage.md" },
+    { "Try it" = "try-it.md" },
     { "API Reference" = "api.md" },
 ]
 

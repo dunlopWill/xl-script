@@ -2,6 +2,8 @@
 
 import sys
 import warnings
+from pathlib import Path
+from typing import Annotated
 
 import formulas
 import numpy as np
@@ -62,10 +64,15 @@ console = Console()
 
 
 @app.command()
-def main() -> None:
-    """Console script for xl_script."""
-    if len(sys.argv) > 1:
-        run_file(sys.argv[1])
+def main(
+    script: Annotated[
+        Path | None,
+        typer.Argument(exists=True, dir_okay=False, help="Script file to run. Leave out to start the REPL."),
+    ] = None,
+) -> None:
+    """Run an xl-script file, or start the REPL."""
+    if script:
+        run_file(script)
     else:
         repl()
 
