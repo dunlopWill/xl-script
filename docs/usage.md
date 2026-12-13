@@ -2,9 +2,9 @@
 
 ## Run a script
 
-Write one formula or variable per line and save it as a text file, for example `script.txt`:
+Write one formula or variable per line and save it as a plain text file ending in `.xlscript`, for example `script.xlscript`:
 
-```text title="script.txt"
+```text title="script.xlscript"
 # Work out an order total
 price = 20
 qty = 3
@@ -18,7 +18,7 @@ TRIM("  thanks   for your order  ")
 Then run it:
 
 ```sh
-xl_script script.txt
+xl_script script.xlscript
 ```
 
 It prints the result of each line that isn't a variable:
@@ -37,17 +37,52 @@ Blank lines and lines starting with `#` are ignored. The script is [checked for 
 Add `--check` to look for mistakes without running the script:
 
 ```sh
-xl_script --check script.txt
+xl_script --check script.xlscript
 ```
 
 It lists every mistake it finds, with the line and column:
 
 ```text
-script.txt:4:12: Unknown function `SUMM`. Did you mean `SUM`?
-script.txt:7:1: `ROUND(number, num_digits)` needs 2 arguments, but got 1
+script.xlscript:4:12: Unknown function `SUMM`. Did you mean `SUM`?
+script.xlscript:7:1: `ROUND(number, num_digits)` needs 2 arguments, but got 1
 ```
 
 The exit code is 1 if there are any mistakes, and 0 if there are none. It can't find mistakes that depend on values, such as dividing by a variable that is 0. It only checks the number of arguments for common functions.
+
+## Get help in your editor
+
+xl-script has a language server, which underlines mistakes, suggests variables and functions, and explains functions as you type. Install it with the `lsp` extra:
+
+```sh
+uv tool install 'xlscriptpy[lsp]'
+```
+
+### Neovim
+
+This needs Neovim 0.11 or later. Save this as `~/.config/nvim/plugin/xlscript.lua`:
+
+```lua title="~/.config/nvim/plugin/xlscript.lua"
+vim.filetype.add({ extension = { xlscript = "xlscript" } })
+
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = "xlscript",
+  callback = function()
+    vim.bo.commentstring = "# %s"
+  end,
+})
+
+vim.lsp.config("xlscript", {
+  cmd = { "xl_script", "--lsp" },
+  filetypes = { "xlscript" },
+})
+vim.lsp.enable("xlscript")
+```
+
+Then open a `.xlscript` file. Press `K` on a function to see what it does. If nothing happens, run `:checkhealth vim.lsp`.
+
+### Other editors
+
+Set up a language server for `.xlscript` files that runs `xl_script --lsp` and communicates over standard input and output.
 
 ## Use the REPL
 

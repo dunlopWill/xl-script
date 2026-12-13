@@ -101,6 +101,16 @@ def repl():
             run_repl_line(line)
 
 
+def run_language_server():
+    try:
+        from xl_script.lsp import server
+    except ModuleNotFoundError as e:
+        if e.name not in ("lsprotocol", "pygls"):
+            raise
+        sys.exit("The language server needs extra packages. Install them with: uv tool install 'xlscriptpy[lsp]'")
+    server.start_io()
+
+
 app = typer.Typer()
 console = Console()
 
@@ -114,8 +124,12 @@ def main(
     check_only: Annotated[
         bool, typer.Option("--check", help="Look for mistakes in the script without running it.")
     ] = False,
+    lsp: Annotated[bool, typer.Option("--lsp", help="Start the language server. Editors run this for you.")] = False,
 ) -> None:
     """Run an xl-script file, or start the REPL."""
+    if lsp:
+        run_language_server()
+        return
     if check_only:
         if not script:
             raise typer.BadParameter("--check needs a script file")

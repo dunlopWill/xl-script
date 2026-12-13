@@ -161,7 +161,7 @@ def complete(text: str, line: int, col: int, defined: Iterable[str] = ()) -> lis
     for name in SUGGESTED_FUNCTIONS:
         if name.startswith(prefix):
             entry = CATALOGUE.get(name)
-            items.append(Item(name, "function", _signature(name), entry.doc if entry else ""))
+            items.append(Item(name, "function", signature_text(name), entry.doc if entry else ""))
     return items
 
 
@@ -184,6 +184,18 @@ def signature_at(text: str, line: int, col: int) -> Signature | None:
     if active >= len(entry.args):
         active = len(entry.args) - 1 if entry.max_args is None else None
     return Signature(name, entry.args, active, entry.doc)
+
+
+def function_at(text: str, line: int, col: int) -> Token | None:
+    """Return the name of the function at a position, if there is help for it."""
+    current = text.split("\n")[line - 1]
+    if current.lstrip().startswith("#"):
+        return None
+    tokens = _scan(current, 0)
+    for index, token in enumerate(tokens):
+        if token.start <= col <= token.end and _is_function(tokens, index) and token.text.upper() in CATALOGUE:
+            return token
+    return None
 
 
 def _check_line(line, name, expr, variables):
@@ -299,7 +311,7 @@ def _undefined_message(name, variables):
     if match := difflib.get_close_matches(key, variables, n=1):
         return f"`{name}` isn't defined yet. Did you mean `{variables[match[0]]}`?"
     if key in KNOWN_FUNCTIONS:
-        return f"`{name}` isn't defined yet. To use the function, write `{_signature(key) or key + '()'}`"
+        return f"`{name}` isn't defined yet. To use the function, write `{signature_text(key) or key + '()'}`"
     return f"`{name}` isn't defined yet"
 
 
@@ -324,10 +336,11 @@ def _call_error(call):
     else:
         expected = f"{low} to {high}"
     plural = "" if (high or low) == 1 else "s"
-    return f"`{_signature(name)}` needs {expected} argument{plural}, but got {call.arg_count}"
+    return f"`{signature_text(name)}` needs {expected} argument{plural}, but got {call.arg_count}"
 
 
-def _signature(name):
+def signature_text(name: str) -> str:
+    """Return a function with its arguments, or nothing if there is no help for it."""
     return f"{name}({', '.join(CATALOGUE[name].args)})" if name in CATALOGUE else ""
 
 

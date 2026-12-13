@@ -14,13 +14,13 @@ def step(line):
         print("Error:", repr(e))
 
 def run_script(text):
-    with open("script.txt", "w", encoding="utf-8") as file:
+    with open("script.xlscript", "w", encoding="utf-8") as file:
         file.write(text)
     # Run with no variables set, then put the REPL's variables back.
     repl_names = dict(names)
     names.clear()
     try:
-        run_file("script.txt")
+        run_file("script.xlscript")
     except SystemExit as e:
         print(e)
     finally:

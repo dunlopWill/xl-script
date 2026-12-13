@@ -1,5 +1,7 @@
 """Tests for the `xl_script` command."""
 
+import sys
+
 import pytest
 from typer.testing import CliRunner
 
@@ -15,7 +17,7 @@ def clear_names():
 
 
 def test_runs_script_file(tmp_path):
-    script = tmp_path / "script.txt"
+    script = tmp_path / "script.xlscript"
     script.write_text("# Order total\nprice = 20\nqty = 3\n\nprice * qty\n", encoding="utf-8")
 
     result = runner.invoke(cli.app, [str(script)])
@@ -25,7 +27,7 @@ def test_runs_script_file(tmp_path):
 
 
 def test_script_error_reports_line_number(tmp_path):
-    script = tmp_path / "script.txt"
+    script = tmp_path / "script.xlscript"
     script.write_text("price = 20\nprice * missing\n", encoding="utf-8")
 
     result = runner.invoke(cli.app, [str(script)])
@@ -48,7 +50,7 @@ def test_starts_repl_without_script():
 
 
 def test_check_reports_every_mistake_without_running(tmp_path):
-    script = tmp_path / "script.txt"
+    script = tmp_path / "script.xlscript"
     script.write_text("1 + 1\nx = SUMM(1)\nfoo\n", encoding="utf-8")
 
     result = runner.invoke(cli.app, ["--check", str(script)])
@@ -61,7 +63,7 @@ def test_check_reports_every_mistake_without_running(tmp_path):
 
 
 def test_check_valid_script(tmp_path):
-    script = tmp_path / "script.txt"
+    script = tmp_path / "script.xlscript"
     script.write_text("price = 20\nprice * 3\n", encoding="utf-8")
 
     result = runner.invoke(cli.app, [str(script), "--check"])
@@ -75,7 +77,7 @@ def test_check_needs_a_script():
 
 
 def test_script_with_mistakes_does_not_run(tmp_path):
-    script = tmp_path / "script.txt"
+    script = tmp_path / "script.xlscript"
     script.write_text("1 + 41\nSUMM(1)\nfoo\n", encoding="utf-8")
 
     result = runner.invoke(cli.app, [str(script)])
@@ -92,7 +94,7 @@ def test_script_reports_errors_the_check_cannot_predict(tmp_path, monkeypatch):
         raise ValueError("unexpected")
 
     monkeypatch.setattr(cli, "run_line", fail)
-    script = tmp_path / "script.txt"
+    script = tmp_path / "script.xlscript"
     script.write_text("\n1 + 1\n", encoding="utf-8")
 
     result = runner.invoke(cli.app, [str(script)])
@@ -129,3 +131,14 @@ def test_repl_runs_each_pasted_line(monkeypatch, capsys):
     cli.repl()
 
     assert capsys.readouterr().out == "60.0\n"
+
+
+def test_lsp_explains_missing_packages(monkeypatch):
+    monkeypatch.delitem(sys.modules, "xl_script.lsp", raising=False)
+    monkeypatch.setitem(sys.modules, "pygls", None)
+    monkeypatch.setitem(sys.modules, "lsprotocol", None)
+
+    result = runner.invoke(cli.app, ["--lsp"])
+
+    assert result.exit_code == 1
+    assert "xlscriptpy[lsp]" in result.output

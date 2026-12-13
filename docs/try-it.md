@@ -4,10 +4,10 @@ Run xl-script in your browser, with nothing to install. The first load can take 
 
 ## Run a script
 
-Edit `script.txt`, then press **Run** (or Ctrl+Enter) to see what changes. Try setting `qty` to 2.
+Edit `script.xlscript`, then press **Run** (or Ctrl+Enter) to see what changes. Try setting `qty` to 2.
 
 <div class="xl-panel">
-  <label class="xl-title" for="xl-script-input">script.txt</label>
+  <label class="xl-title" for="xl-script-input">script.xlscript</label>
   <textarea id="xl-script-input" rows="9" spellcheck="false" autocapitalize="off" autocomplete="off">
 # Work out an order total
 price = 20
@@ -17,7 +17,7 @@ total = price * qty * (1 - discount)
 &#10;ROUND(total, 2)
 TRIM("  thanks   for your order  ")</textarea>
   <div class="xl-command">
-    <code>$ xl_script script.txt</code>
+    <code>$ xl_script script.xlscript</code>
     <button id="xl-script-run" class="md-button md-button--primary" type="button" disabled>Run</button>
   </div>
   <pre id="xl-script-output" role="log" tabindex="0" aria-label="Script output">Loading...</pre>
