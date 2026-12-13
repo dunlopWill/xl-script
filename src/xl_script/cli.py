@@ -1,19 +1,18 @@
 """Console script for xl_script."""
 
-import typer
-from rich.console import Console
-
-from xl_script import utils
 import sys
-import formulas
 import warnings
+
+import formulas
+import numpy as np
+import typer
+from formulas.functions import Array
+from rich.console import Console
 
 warnings.filterwarnings("ignore", category=SyntaxWarning)
 
 # -------------------------------------------------------
 # TRIM fix
-import numpy as np
-from formulas.functions import Array
 
 
 def excel_trim(text):
