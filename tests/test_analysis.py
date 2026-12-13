@@ -5,7 +5,7 @@ import logging
 import pytest
 
 from xl_script import cli
-from xl_script.analysis import CATALOGUE, KNOWN_FUNCTIONS, check, complete, signature_at
+from xl_script.analysis import CATALOGUE, KNOWN_FUNCTIONS, check, complete, highlight, signature_at
 
 
 @pytest.fixture(autouse=True)
@@ -224,3 +224,23 @@ def test_signature_at_uses_the_cursor_position():
 
 def test_complete_hides_internal_functions():
     assert not [item.label for item in complete("", 1, 0) if item.label.startswith("_")]
+
+
+def test_highlight():
+    text = '  # Note\n\nx = IF(true, 1.5, "a, b") & #N/A\nLEN("sum(1'
+
+    assert [(line, token.kind, token.text) for line, token in highlight(text)] == [
+        (1, "comment", "# Note"),
+        (3, "variable", "x"),
+        (3, "operator", "="),
+        (3, "function", "IF"),
+        (3, "keyword", "true"),
+        (3, "number", "1.5"),
+        (3, "string", '"a, b"'),
+        (3, "operator", "&"),
+        (3, "keyword", "#N/A"),
+        (4, "function", "LEN"),
+        (4, "string", '"sum(1'),
+    ]
+    lines = text.split("\n")
+    assert all(lines[line - 1][token.start : token.end] == token.text for line, token in highlight(text))

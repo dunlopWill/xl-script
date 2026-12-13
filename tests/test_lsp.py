@@ -7,7 +7,7 @@ import pytest
 from lsprotocol import types
 from pygls.lsp.client import LanguageClient
 
-from xl_script.analysis import CATALOGUE, signature_text
+from xl_script.analysis import CATALOGUE, HIGHLIGHT_KINDS, signature_text
 
 URI = "file:///script.xlscript"
 
@@ -110,3 +110,19 @@ def test_editors_can_find_each_argument_in_the_signature(name):
     for arg in CATALOGUE[name].args:
         assert signature.index(arg) == position
         position += len(arg) + len(", ")
+
+
+def test_colours_are_sent_as_relative_positions():
+    async def use(client, _):
+        params = types.SemanticTokensParams(types.TextDocumentIdentifier(URI))
+        return await client.text_document_semantic_tokens_full_async(params)
+
+    found = with_server('# a\r\n\r\n"😋" & x\r\n', use)
+
+    kinds = HIGHLIGHT_KINDS
+    assert list(found.data) == [
+        *(0, 0, 3, kinds.index("comment"), 0),
+        *(2, 0, 4, kinds.index("string"), 0),  # The emoji counts as 2 columns.
+        *(0, 5, 1, kinds.index("operator"), 0),
+        *(0, 2, 1, kinds.index("variable"), 0),
+    ]

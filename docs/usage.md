@@ -51,7 +51,7 @@ The exit code is 1 if there are any mistakes, and 0 if there are none. It can't 
 
 ## Get help in your editor
 
-xl-script has a language server, which underlines mistakes, suggests variables and functions, and explains functions as you type. Install it with the `lsp` extra:
+xl-script has a language server, which colours your script, underlines mistakes, suggests variables and functions, and explains functions as you type. Install it with the `lsp` extra:
 
 ```sh
 uv tool install 'xlscriptpy[lsp]'

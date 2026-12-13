@@ -198,6 +198,41 @@ def function_at(text: str, line: int, col: int) -> Token | None:
     return None
 
 
+# The names are from the language server protocol. It has none for constants, so TRUE and #N/A are keywords.
+HIGHLIGHT_KINDS = ["comment", "string", "number", "keyword", "function", "variable", "operator"]
+
+
+def highlight(text: str) -> list[tuple[int, Token]]:
+    """Return the parts of a script to colour, with their line numbers. Each `kind` is one of HIGHLIGHT_KINDS."""
+    highlights = []
+    for number, line in enumerate(text.split("\n"), 1):
+        line = line.rstrip()
+        if line.lstrip().startswith("#"):
+            start = line.index("#")
+            highlights.append((number, Token("comment", line[start:], start, len(line))))
+            continue
+        tokens = _scan(line, 0)
+        for index, token in enumerate(tokens):
+            if token.text == '"':
+                # The text isn't finished yet, so it runs to the end of the line.
+                highlights.append((number, Token("string", line[token.start :], token.start, len(line))))
+                break
+            if kind := _highlight_kind(tokens, index):
+                highlights.append((number, Token(kind, token.text, token.start, token.end)))
+    return highlights
+
+
+def _highlight_kind(tokens, index):
+    token = tokens[index]
+    if token.kind in ("string", "number"):
+        return token.kind
+    if token.kind == "error" or token.text.upper() in ("TRUE", "FALSE"):
+        return "keyword"
+    if token.kind == "name":
+        return "function" if _is_function(tokens, index) else "variable"
+    return "operator" if token.text in "+-*/^&%=<>" else None
+
+
 def _check_line(line, name, expr, variables):
     """Yield (start, end, message) for each mistake in a line."""
     if name and _is_reserved(name):

@@ -6,7 +6,17 @@ from lsprotocol import types
 from pygls.lsp.server import LanguageServer
 from pygls.workspace import TextDocument
 
-from xl_script.analysis import CATALOGUE, check, complete, function_at, signature_at, signature_text, word_before
+from xl_script.analysis import (
+    CATALOGUE,
+    HIGHLIGHT_KINDS,
+    check,
+    complete,
+    function_at,
+    highlight,
+    signature_at,
+    signature_text,
+    word_before,
+)
 
 server = LanguageServer("xl-script", version("xlscriptpy"))
 
@@ -99,3 +109,22 @@ def hover(ls: LanguageServer, params: types.HoverParams) -> types.Hover | None:
         contents=types.MarkupContent(types.MarkupKind.Markdown, text),
         range=_range(document, line, token.start, token.end),
     )
+
+
+@server.feature(
+    types.TEXT_DOCUMENT_SEMANTIC_TOKENS_FULL,
+    types.SemanticTokensLegend(token_types=HIGHLIGHT_KINDS, token_modifiers=[]),
+)
+def colours(ls: LanguageServer, params: types.SemanticTokensParams) -> types.SemanticTokens:
+    document = ls.workspace.get_text_document(params.text_document.uri)
+    data = []
+    previous = types.Position(0, 0)
+    for line, token in highlight(document.source):
+        found = _range(document, line, token.start, token.end)
+        # Each position is relative to the one before it, and columns start again on a new line.
+        lines_down = found.start.line - previous.line
+        column = found.start.character - (0 if lines_down else previous.character)
+        length = found.end.character - found.start.character
+        data += [lines_down, column, length, HIGHLIGHT_KINDS.index(token.kind), 0]
+        previous = found.start
+    return types.SemanticTokens(data=data)
