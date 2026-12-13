@@ -1,11 +1,11 @@
 # xl-script
 
-![PyPI version](https://img.shields.io/pypi/v/xl-script.svg)
+![PyPI version](https://img.shields.io/pypi/v/xlscriptpy.svg)
 
 A scripting language for busy professionals
 
 * GitHub: <https://github.com/dunlopWill/xl-script/>
-* PyPI package: <https://pypi.org/project/xl-script/>
+* PyPI package: <https://pypi.org/project/xlscriptpy/>
 * Created by: **[Will Dunlop](https://willdunlop.me/)** | GitHub <https://github.com/dunlopWill> | PyPI <https://pypi.org/user/dunlopWill/>
 * Free software: MIT License
 

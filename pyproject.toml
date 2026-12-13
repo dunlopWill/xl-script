@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "xl-script"
+name = "xlscriptpy"
 version = "0.1.0"
 description = "A scripting language for busy professionals"
 readme = "README.md"
@@ -36,6 +36,9 @@ homepage = "https://github.com/dunlopWill/xl-script"
 
 [project.scripts]
 xl_script = "xl_script.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/xl_script"]
 
 [tool.ty]
 # All rules are enabled as "error" by default; no need to specify unless overriding.

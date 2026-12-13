@@ -16,7 +16,7 @@ body:
       label: Steps to reproduce
       description: Minimal steps to trigger the bug.
       placeholder: |
-        1. Install with `uv pip install xl-script`
+        1. Install with `uv pip install xlscriptpy`
         2. Run `...`
         3. See error
     validations:

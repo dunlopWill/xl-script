@@ -5,13 +5,13 @@
 To install xl-script, run this command in your terminal:
 
 ```sh
-uv add xl-script
+uv add xlscriptpy
 ```
 
 Or if you prefer to use `pip`:
 
 ```sh
-pip install xl-script
+pip install xlscriptpy
 ```
 
 ## From source
