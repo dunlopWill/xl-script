@@ -30,17 +30,36 @@ thanks for your order
 
 You can [edit and run this script in your browser](try-it.md#run-a-script) to see how changes affect the result.
 
-Blank lines and lines starting with `#` are ignored. If a line fails, the script stops and shows the line number.
+Blank lines and lines starting with `#` are ignored. The script is [checked for mistakes](#check-a-script-for-mistakes) first. If there are any, it lists them and nothing runs. If a line still fails while running, the script stops and shows the line number.
+
+## Check a script for mistakes
+
+Add `--check` to look for mistakes without running the script:
+
+```sh
+xl_script --check script.txt
+```
+
+It lists every mistake it finds, with the line and column:
+
+```text
+script.txt:4:12: Unknown function `SUMM`. Did you mean `SUM`?
+script.txt:7:1: `ROUND(number, num_digits)` needs 2 arguments, but got 1
+```
+
+The exit code is 1 if there are any mistakes, and 0 if there are none. It can't find mistakes that depend on values, such as dividing by a variable that is 0. It only checks the number of arguments for common functions.
 
 ## Use the REPL
 
-Run `xl_script` without a file to type formulas one at a time. Press Enter on an empty line to quit.
+Run `xl_script` without a file to type formulas one at a time. Press Enter on an empty line to quit. If a line has a mistake, the REPL explains it and you can try again.
 
 ```text
 $ xl_script
 > price = 20
 > price * 3
 60.0
+> prise * 3
+Error: `prise` isn't defined yet. Did you mean `PRICE`?
 ```
 
 You can also [try it in your browser](try-it.md).

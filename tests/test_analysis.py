@@ -1,0 +1,177 @@
+"""Tests for `xl_script.analysis`."""
+
+import logging
+
+import pytest
+
+from xl_script import cli
+from xl_script.analysis import CATALOGUE, KNOWN_FUNCTIONS, check, complete
+
+
+@pytest.fixture(autouse=True)
+def clear_names():
+    cli.names.clear()
+
+
+def problems(text):
+    """Return (line number, underlined text, message) for each mistake."""
+    lines = text.split("\n")
+    return [(d.line, lines[d.line - 1][d.start : d.end], d.message) for d in check(text)]
+
+
+VALID = [
+    "# Order total\n\nprice = 20\nqty = 3\nprice * qty",
+    "  price = 20\n  PRICE + 1",
+    "x = 1\nx = x + 1",
+    "qty = 3\nIF(qty >= 3, 0.1, 0)",
+    "a = 1\nb = 2\na-b = 3",
+    "1 = 1",
+    "50% + 2^3",
+    "TRUE",
+    "IF(TRUE,,3)",
+    'LEN("a, (b) # ""c""")',
+    "SUM({1,2;3,4})",
+    "ROUND(SUM(1, 2, 3), MAX(1, 2))",
+    "IFERROR(#N/A, 0)",
+    "stdev.s(1, 2)",
+    "LET(a, 1, b, a + 1, a + b)",
+    "SUM(MAP({1,2}, LAMBDA(v, v * 2)))",
+]
+
+
+@pytest.mark.parametrize("text", VALID)
+def test_valid_scripts_have_no_mistakes_and_run(text):
+    assert check(text) == []
+    for line in text.split("\n"):
+        if line.strip() and not line.startswith("#"):
+            cli.run_line(line)
+
+
+@pytest.mark.parametrize(
+    ("text", "underlined", "message"),
+    [
+        ("SUMM(1)", "SUMM", "Did you mean `SUM`?"),
+        ("QQZZXX(1)", "QQZZXX", "Unknown function `QQZZXX`"),
+        ("foo + 1", "foo", "isn't defined yet"),
+        ("pi * 2", "pi", "write `PI()`"),
+        ("1 + (2", "(", "Missing `)`"),
+        ("{1,2", "{", "Missing `}`"),
+        ("SUM(1))", ")", "Unexpected `)`"),
+        ("ROUND(1)", "ROUND", "`ROUND(number, num_digits)` needs 2 arguments, but got 1"),
+        ("PI(1)", "PI", "needs 0 arguments, but got 1"),
+        ("LEN()", "LEN", "needs 1 argument, but got 0"),
+        ("IF(1, 2, 3, 4)", "IF", "needs 2 to 3 arguments, but got 4"),
+        ("SUM()", "SUM", "needs at least 1 argument, but got 0"),
+        ("true = 4", "true", "reserved"),
+        ("r1c1 = 4", "r1c1", "reserved"),
+        ("a-b = 3", "a-b", "isn't a valid variable name"),
+        ("tax rate = 3", "tax rate", "isn't a valid variable name"),
+        ("2x = 3", "2x", "isn't a valid variable name"),
+        ("x =", "=", "Nothing after `=`"),
+        ("1 +", "+", "Nothing after `+`"),
+        ("1 == 1", "==", "single `=`"),
+        ('LEN("abc)', '"abc)', "Missing closing"),
+        ("LEN(“abc”)", "“", "straight quotes"),
+        ("LEN('abc')", "'", "double quotes"),
+        ("x = 3 # note", "# note", "own line"),
+        ("SUM (1, 2)", "SUM (", "Remove the space"),
+        ("SUM(A1:B2)", "A1:B2", "Cell references"),
+        ("1 + \\", "\\", "Unexpected `\\`"),
+        ("LAMBDA()", "LAMBDA()", "Not a valid formula"),
+        (",%", ",%", "Not a valid formula"),
+        ("SUM(1;2)", "SUM(1;2)", "Not a valid formula"),
+    ],
+)
+def test_mistakes(text, underlined, message):
+    [(line, actual, actual_message)] = problems(text)
+
+    assert line == 1
+    assert actual == underlined
+    assert message in actual_message
+
+
+def test_suggests_variable_with_original_spelling():
+    [(line, underlined, message)] = problems("Price = 20\nprise * 2")
+
+    assert (line, underlined) == (2, "prise")
+    assert "Did you mean `Price`?" in message
+
+
+def test_missing_operator():
+    [(_, underlined, _)] = problems("a = 1\nb = 2\na b")
+
+    assert underlined == "a b"
+
+
+def test_variable_must_be_defined_before_use():
+    assert [line for line, _, _ in problems("x + 1\nx = 2\nx + 1")] == [1]
+
+
+def test_accepts_variables_that_are_already_defined():
+    assert check("price * 2", ["PRICE"]) == []
+
+
+def test_mistake_in_assignment_is_not_repeated_on_later_lines():
+    assert [line for line, _, _ in problems("x = SUMM(1)\nx + 1")] == [1]
+
+
+def test_reports_every_mistake_in_column_order():
+    assert [found[:2] for found in problems("  foo + SUMM(ROUND(1))\nbar")] == [
+        (1, "foo"),
+        (1, "SUMM"),
+        (1, "ROUND"),
+        (2, "bar"),
+    ]
+
+
+def test_running_an_unknown_function_does_not_make_it_known():
+    logging.disable(logging.CRITICAL)
+    try:
+        with pytest.raises(Exception, match="SUMM"):
+            cli.run_line("SUMM(1)")
+    finally:
+        logging.disable(logging.NOTSET)
+
+    assert len(check("SUMM(1)")) == 1
+
+
+@pytest.mark.parametrize("name", CATALOGUE)
+def test_catalogue_example_works(name, capsys):
+    example = CATALOGUE[name].example
+
+    assert name in KNOWN_FUNCTIONS
+    assert example.startswith(f"{name}(")
+    assert check(example) == []
+    cli.run_line(example)
+    assert "#" not in capsys.readouterr().out
+
+
+def test_complete_variables_come_before_functions():
+    items = complete("Summary = 1\nsu", 2, 2)
+
+    assert (items[0].label, items[0].kind) == ("Summary", "variable")
+    total = next(item for item in items if item.label == "SUM")
+    assert total.kind == "function"
+    assert total.signature == "SUM(number1, [number2], ...)"
+    assert total.description
+
+
+def test_complete_inside_unfinished_formula():
+    assert [item.label for item in complete("price = 2\nROUND(pric", 2, 10)][0] == "price"
+
+
+def test_complete_matches_dotted_functions():
+    assert [item.label for item in complete("stdev.", 1, 6)] == ["STDEV.P", "STDEV.S"]
+
+
+def test_complete_ignores_variables_defined_later():
+    assert "xyz" not in [item.label for item in complete("xy\nxyz = 1", 1, 2)]
+
+
+@pytest.mark.parametrize("text", ["# su", 'LEN("su'])
+def test_no_completions_in_comments_or_text(text):
+    assert complete(text, 1, len(text)) == []
+
+
+def test_complete_hides_internal_functions():
+    assert not [item.label for item in complete("", 1, 0) if item.label.startswith("_")]
