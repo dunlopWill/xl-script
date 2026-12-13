@@ -5,10 +5,10 @@ repo_url = "https://github.com/dunlopWill/xl_script"
 repo_name = "dunlopWill/xl_script"
 
 nav = [
-  { "Home" = "index.md" },
-  { "Installation" = "installation.md" },
-  { "Usage" = "usage.md" },
-  { "API Reference" = "api.md" },
+    { "Home" = "index.md" },
+    { "Installation" = "installation.md" },
+    { "Usage" = "usage.md" },
+    { "API Reference" = "api.md" },
 ]
 
 [[project.theme.palette]]
@@ -25,3 +25,5 @@ toggle.name = "Switch to light mode"
 
 [project.plugins.mkdocstrings.handlers.python]
 paths = ["src"]
+
+[project.plugins.markdown-exec]
