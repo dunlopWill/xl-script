@@ -6,6 +6,22 @@ from rich.console import Console
 from xl_script import utils
 import sys
 import formulas
+import warnings
+
+warnings.filterwarnings("ignore", category=SyntaxWarning)
+
+# -------------------------------------------------------
+# TRIM fix
+import numpy as np
+from formulas.functions import Array
+
+
+def excel_trim(text):
+    return " ".join(p for p in str(text).split(" ") if p)
+
+
+formulas.get_functions()["TRIM"] = lambda x: np.vectorize(excel_trim, otypes=[object])(x).view(Array)
+# --------------------------------------------------------
 
 names = {}
 
