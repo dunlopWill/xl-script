@@ -1,0 +1,38 @@
+# Installation
+
+## Stable release
+
+To install xl-script, run this command in your terminal:
+
+```sh
+uv add xl-script
+```
+
+Or if you prefer to use `pip`:
+
+```sh
+pip install xl-script
+```
+
+## From source
+
+The source files for xl-script can be downloaded from the [Github repo](https://github.com/dunlopWill/xl_script).
+
+You can either clone the public repository:
+
+```sh
+git clone https://github.com/dunlopWill/xl_script
+```
+
+Or download the [tarball](https://github.com/dunlopWill/xl_script/tarball/main):
+
+```sh
+curl -OJL https://github.com/dunlopWill/xl_script/tarball/main
+```
+
+Once you have a copy of the source, you can install it with:
+
+```sh
+cd xl_script
+uv sync
+```
