@@ -99,7 +99,7 @@ Error: `prise` isn't defined yet. Did you mean `PRICE`?
 
 As you type, the REPL suggests variables and functions. Press Tab or the arrow keys to choose one, then Enter to accept it. Inside a common function, the bottom of the screen shows what each argument is, with the current one underlined. With no suggestion list open, the up and down arrow keys go through earlier lines.
 
-You can also [try it in your browser](try-it.md), without the suggestions.
+You can also [try it in your browser](try-it.md).
 
 ## Use it from Python
 

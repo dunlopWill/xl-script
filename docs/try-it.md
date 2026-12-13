@@ -6,8 +6,10 @@ Run xl-script in your browser, with nothing to install. The first load can take 
 
 Edit `script.xlscript`, then press **Run** (or Ctrl+Enter) to see what changes. Try setting `qty` to 2.
 
+Once xl-script has loaded, the editor colours your script, underlines mistakes, and suggests variables and functions as you type. Press Tab to accept a suggestion, or point at a mistake or function to find out more.
+
 <div class="xl-panel">
-  <label class="xl-title" for="xl-script-input">script.xlscript</label>
+  <label id="xl-script-label" class="xl-title" for="xl-script-input">script.xlscript</label>
   <textarea id="xl-script-input" rows="9" spellcheck="false" autocapitalize="off" autocomplete="off">
 # Work out an order total
 price = 20
@@ -47,4 +49,4 @@ TRIM("  hello   world  ")
 
 Variables last until you reload the page.
 
-<script src="javascripts/repl.js"></script>
+<script src="javascripts/try-it.js"></script>

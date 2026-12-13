@@ -56,6 +56,68 @@
   line-height: 1.5;
 }
 
+/* Script editor */
+
+.xl-panel .cm-editor {
+  outline: none;
+  background: transparent;
+  color: inherit;
+}
+
+.xl-panel .cm-scroller {
+  font: inherit;
+  line-height: 1.5;
+}
+
+.xl-panel .cm-content {
+  caret-color: currentColor;
+}
+
+.xl-panel .cm-gutters {
+  border: 0;
+  background: transparent;
+  color: var(--md-default-fg-color--light);
+}
+
+.xl-panel .cm-tooltip {
+  border: 1px solid var(--md-default-fg-color--lighter);
+  border-radius: 0.1rem;
+  background: var(--md-default-bg-color);
+  color: var(--md-default-fg-color);
+}
+
+/* The theme indents and spaces out lists. */
+.xl-panel .cm-tooltip ul,
+.xl-panel .cm-tooltip li {
+  margin: 0;
+}
+
+.xl-panel .cm-tooltip.cm-tooltip-autocomplete > ul {
+  font: inherit;
+}
+
+.xl-panel .cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected] {
+  background: var(--md-accent-fg-color);
+  color: var(--md-accent-bg-color);
+}
+
+.xl-help {
+  max-width: 25rem;
+  padding: 0.2rem 0.4rem;
+}
+
+.xl-current-argument {
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.xl-hl-comment { color: var(--md-code-hl-comment-color); }
+.xl-hl-string { color: var(--md-code-hl-string-color); }
+.xl-hl-number { color: var(--md-code-hl-number-color); }
+.xl-hl-keyword { color: var(--md-code-hl-keyword-color); }
+.xl-hl-function { color: var(--md-code-hl-function-color); }
+.xl-hl-operator { color: var(--md-code-hl-operator-color); }
+
 .xl-title {
   font-weight: 700;
 }
