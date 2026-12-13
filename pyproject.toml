@@ -3,12 +3,8 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "xl-script"
-version = "0.1.0"
-description = "A scripting language for busy professionals"
-readme = "README.md"
-authors = [{ name = "Will Dunlop", email = "audreyfeldroy@example.com" }]
-maintainers = [{ name = "Will Dunlop", email = "audreyfeldroy@example.com" }]
+authors = [{ name = "Will Dunlop", email = "willdunlop.ai@gmail.com" }]
+maintainers = [{ name = "Will Dunlop", email = "willdunlop.ai@gmail.com" }]
 classifiers = [
     "Typing :: Typed",
     # TODO: Add additional classifiers as needed
@@ -29,10 +25,10 @@ typecheck = ["ty"]
 docs = ["zensical", "mkdocstrings-python", "markdown-exec[ansi]"]
 
 [project.urls]
-bugs = "https://github.com/dunlopWill/xl_script/issues"
-changelog = "https://github.com/dunlopWill/xl_script/releases"
-documentation = "https://dunlopWill.github.io/xl_script/"
-homepage = "https://github.com/dunlopWill/xl_script"
+bugs = "https://github.com/dunlopWill/xl-script/issues"
+changelog = "https://github.com/dunlopWill/xl-script/releases"
+documentation = "https://dunlopWill.github.io/xl-script/"
+homepage = "https://github.com/dunlopWill/xl-script"
 
 [project.scripts]
 xl_script = "xl_script.cli:app"
@@ -78,3 +74,8 @@ exclude_also = [
 [tool.uv]
 package = true
 default-groups = ["dev"]
+name = "xl-script"
+version = "0.1.0"
+description = "A scripting language for busy professionals"
+readme = "README.md"
+authors = [{ name = "Will Dunlop", email = "willdunlop.ai@gmail.com" }]

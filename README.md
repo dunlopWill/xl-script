@@ -4,9 +4,9 @@
 
 A scripting language for busy professionals
 
-* GitHub: https://github.com/dunlopWill/xl-script/
-* PyPI package: https://pypi.org/project/xl-script/
-* Created by: **[Will Dunlop](https://audrey.feldroy.com/)** | GitHub https://github.com/dunlopWill | PyPI https://pypi.org/user/dunlopWill/
+* GitHub: <https://github.com/dunlopWill/xl-script/>
+* PyPI package: <https://pypi.org/project/xl-script/>
+* Created by: **[Will Dunlop](https://willdunlop.me/)** | GitHub <https://github.com/dunlopWill> | PyPI <https://pypi.org/user/dunlopWill/>
 * Free software: MIT License
 
 ## Features
@@ -17,8 +17,8 @@ A scripting language for busy professionals
 
 Documentation is built with [Zensical](https://zensical.org/) and deployed to GitHub Pages.
 
-* **Live site:** https://dunlopWill.github.io/xl_script/
-* **Preview locally:** `just docs-serve` (serves at http://localhost:8000)
+* **Live site:** <https://dunlopWill.github.io/xl-script/>
+* **Preview locally:** `just docs-serve` (serves at <http://localhost:8000>)
 * **Build:** `just docs-build`
 
 API documentation is auto-generated from docstrings using [mkdocstrings](https://mkdocstrings.github.io/).
