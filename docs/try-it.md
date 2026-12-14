@@ -33,13 +33,13 @@ Each run starts fresh, just like running the command in a terminal.
 
 <div id="xl-repl" class="xl-panel">
   <pre id="xl-repl-output" role="log" tabindex="0" aria-label="Output">Loading...</pre>
-  <form id="xl-repl-form">
+  <div class="xl-prompt">
     <label for="xl-repl-input">&gt;</label>
     <input id="xl-repl-input" aria-label="Formula" autocomplete="off" autocapitalize="off" spellcheck="false" disabled>
-  </form>
+  </div>
 </div>
 
-Type a formula and press Enter. Use the up and down arrow keys to go back through earlier lines. For example:
+Type a formula and press Enter. The REPL suggests variables and functions as you type, just like the editor above. With no suggestion list open, the up and down arrow keys go through earlier lines. For example:
 
 ```text
 price = 20

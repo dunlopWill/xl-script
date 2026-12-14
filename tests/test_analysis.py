@@ -247,6 +247,23 @@ def test_highlight():
     assert all(lines[line - 1][token.start : token.end] == token.text for line, token in highlight(text))
 
 
+def test_function_categories():
+    """Each category is a heading in the docs, so this catches a misspelled one."""
+    assert {function.category for function in CATALOGUE.values()} == {
+        "Arrays",
+        "Dates and times",
+        "Engineering",
+        "Finance",
+        "Information",
+        "Logic",
+        "Lookup",
+        "Maths",
+        "Probability and tests",
+        "Statistics",
+        "Text",
+    }
+
+
 def test_functions_without_help():
     """If this fails after updating `formulas`, add help for the new functions that work."""
     undocumented = {name for name in KNOWN_FUNCTIONS if not name.startswith("_")} - CATALOGUE.keys()

@@ -1,5 +1,5 @@
 // "Try it" page: runs xl-script in Pyodide, as an editable script and a REPL.
-import { createEditor } from "./editor.js";
+import { createEditor, createReplInput } from "./editor.js";
 import pageSource from "./page.py";
 
 const PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.mjs";
@@ -8,24 +8,18 @@ const WHEEL_URL = new URL(`../wheels/${WHEEL}`, document.currentScript.src);
 const scriptRun = document.getElementById("xl-script-run");
 const scriptOutput = document.getElementById("xl-script-output");
 
-const replForm = document.getElementById("xl-repl-form");
 const replInput = document.getElementById("xl-repl-input");
 const replOutput = document.getElementById("xl-repl-output");
 
 const editor = createEditor(document.getElementById("xl-script-input"), () => scriptRun.click());
-
-const history = [];
-let position = 0;
 
 function print(output, text) {
   output.textContent += `${text}\n`;
   output.scrollTop = output.scrollHeight;
 }
 
-function showHistory(offset) {
-  position = Math.min(Math.max(position + offset, 0), history.length);
-  replInput.value = history[position] ?? "";
-}
+// Wrap a function from page.py that returns JSON.
+const fromJson = (pythonFunction) => (...args) => JSON.parse(pythonFunction(...args));
 
 async function loadPython() {
   const { loadPyodide } = await import(PYODIDE_URL);
@@ -42,49 +36,37 @@ async function loadPython() {
   return { pyodide, page: pyodide.pyimport("page") };
 }
 
-function setUpScript(pyodide, page) {
+function setUpScript(pyodide, page, analysis) {
   function run() {
     scriptOutput.textContent = "";
     pyodide.setStdout({ batched: (text) => print(scriptOutput, text) });
     page.run_script(editor.getText());
   }
 
-  const fromJson = (name) => [name, (...args) => JSON.parse(page[name](...args))];
-  editor.setAnalysis(
-    Object.fromEntries(["check", "complete", "function_at", "highlight", "signature_at"].map(fromJson)),
-  );
+  editor.setAnalysis(analysis);
   scriptRun.addEventListener("click", run);
   scriptRun.disabled = false;
   run();
 }
 
-function setUpRepl(pyodide, page) {
-  replForm.addEventListener("submit", (event) => {
-    event.preventDefault();
-    const line = replInput.value.trim();
-    if (!line) return;
-    history.push(line);
-    position = history.length;
-    replInput.value = "";
+function setUpRepl(pyodide, page, analysis) {
+  // Suggest the variables that are set in the REPL too.
+  const replAnalysis = { ...analysis, complete: fromJson(page.complete_repl) };
+  createReplInput(replInput, replAnalysis, (line) => {
     print(replOutput, `> ${line}`);
     pyodide.setStdout({ batched: (text) => print(replOutput, text) });
     page.run_repl_line(line);
   });
-
-  replInput.addEventListener("keydown", (event) => {
-    if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
-    event.preventDefault();
-    showHistory(event.key === "ArrowUp" ? -1 : 1);
-  });
-
   replOutput.textContent = "Ready\n";
-  replInput.disabled = false;
 }
 
 async function start() {
   const { pyodide, page } = await loadPython();
-  setUpScript(pyodide, page);
-  setUpRepl(pyodide, page);
+  const analysis = Object.fromEntries(
+    ["check", "complete", "function_at", "highlight", "signature_at"].map((name) => [name, fromJson(page[name])]),
+  );
+  setUpScript(pyodide, page, analysis);
+  setUpRepl(pyodide, page, analysis);
 }
 
 start().catch((error) => {

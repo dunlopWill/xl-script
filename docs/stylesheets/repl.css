@@ -18,7 +18,7 @@
   overflow-wrap: anywhere;
 }
 
-.xl-panel form {
+.xl-prompt {
   display: flex;
   gap: 1ch;
 }
@@ -56,7 +56,7 @@
   line-height: 1.5;
 }
 
-/* Script editor */
+/* Script editor and REPL input */
 
 .xl-panel .cm-editor {
   outline: none;
@@ -71,6 +71,21 @@
 
 .xl-panel .cm-content {
   caret-color: currentColor;
+}
+
+/* Line up with the ">" and the output above. */
+.xl-prompt .cm-editor {
+  flex: 1;
+  min-width: 0;
+}
+
+.xl-prompt .cm-content,
+.xl-prompt .cm-line {
+  padding: 0;
+}
+
+.xl-prompt .cm-scroller {
+  line-height: inherit;
 }
 
 .xl-panel .cm-gutters {

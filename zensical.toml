@@ -12,6 +12,7 @@ nav = [
     { "Coming from spreadsheets" = "spreadsheets.md" },
     { "Installation" = "installation.md" },
     { "Usage" = "usage.md" },
+    { "Functions" = "functions.md" },
     { "Try it" = "try-it.md" },
     { "API Reference" = "api.md" },
 ]

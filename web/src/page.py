@@ -4,9 +4,18 @@ import json
 from dataclasses import asdict
 
 from xl_script import analysis
-from xl_script.cli import names, run_file, run_repl_line, spellings
+from xl_script.cli import names, run_file, run_repl_line, spellings, variable_names
 
-__all__ = ["check", "complete", "function_at", "highlight", "run_repl_line", "run_script", "signature_at"]
+__all__ = [
+    "check",
+    "complete",
+    "complete_repl",
+    "function_at",
+    "highlight",
+    "run_repl_line",
+    "run_script",
+    "signature_at",
+]
 
 
 def run_script(text):
@@ -38,6 +47,10 @@ def check(text):
 
 def complete(text, line, col):
     return json.dumps([asdict(item) for item in analysis.complete(text, line, col)])
+
+
+def complete_repl(text, line, col):
+    return json.dumps([asdict(item) for item in analysis.complete(text, line, col, variable_names())])
 
 
 def signature_at(text, line, col):

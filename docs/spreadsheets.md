@@ -69,4 +69,4 @@ Total: 250.50
 
 Most common Excel functions are included, but not all of them. If one is missing, xl-script tells you when you run the script and may suggest a similar name.
 
-To look for a function, start typing its name in the [browser editor](try-it.md#run-a-script) or the [REPL](usage.md#use-the-repl). Both suggest functions that match, and show which arguments they need.
+See [all the functions](functions.md), with an example of each. You can also start typing a name in the [browser](try-it.md) or the [REPL](usage.md#use-the-repl). Both suggest functions that match, and show which arguments they need.

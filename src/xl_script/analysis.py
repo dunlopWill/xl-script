@@ -49,6 +49,7 @@ class Signature:
 class Function:
     """Help for a function. Arguments in [brackets] are optional, and "..." means any number more."""
 
+    category: str  # A heading on the "Functions" page of the docs.
     args: list[str]
     doc: str
     example: str

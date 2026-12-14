@@ -33,6 +33,13 @@ def test_scripts_and_the_repl_have_separate_variables(page, capsys):
     assert "Did you mean `Cost`?" in output[2]
 
 
+def test_only_the_repl_suggests_its_variables(page):
+    page.run_repl_line("Cost = 5")
+
+    assert json.loads(page.complete_repl("cos", 1, 3))[0]["label"] == "Cost"
+    assert "Cost" not in [item["label"] for item in json.loads(page.complete("cos", 1, 3))]
+
+
 def test_analysis_is_returned_as_json(page):
     assert json.loads(page.check("foo"))[0]["message"] == "`foo` isn't defined yet"
     assert json.loads(page.highlight("# a")) == [{"line": 1, "start": 0, "end": 3, "kind": "comment"}]
