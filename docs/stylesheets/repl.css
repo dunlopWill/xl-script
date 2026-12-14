@@ -1,0 +1,143 @@
+.xl-panel {
+  padding: 0.6rem 0.8rem;
+  border-radius: 0.2rem;
+  background: var(--md-code-bg-color);
+  color: var(--md-code-fg-color);
+  font-family: var(--md-code-font-family, monospace);
+  font-size: 0.7rem;
+}
+
+.xl-panel:focus-within {
+  outline: 2px solid var(--md-accent-fg-color);
+}
+
+.xl-panel pre {
+  margin: 0;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.xl-panel form {
+  display: flex;
+  gap: 1ch;
+}
+
+.xl-panel input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+#xl-repl-output {
+  height: 14rem;
+}
+
+#xl-script-output {
+  min-height: 4rem;
+  max-height: 14rem;
+}
+
+.xl-panel textarea {
+  display: block;
+  width: 100%;
+  padding: 0.4rem 0;
+  border: 0;
+  outline: 0;
+  resize: vertical;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1.5;
+}
+
+/* Script editor */
+
+.xl-panel .cm-editor {
+  outline: none;
+  background: transparent;
+  color: inherit;
+}
+
+.xl-panel .cm-scroller {
+  font: inherit;
+  line-height: 1.5;
+}
+
+.xl-panel .cm-content {
+  caret-color: currentColor;
+}
+
+.xl-panel .cm-gutters {
+  border: 0;
+  background: transparent;
+  color: var(--md-default-fg-color--light);
+}
+
+.xl-panel .cm-tooltip {
+  border: 1px solid var(--md-default-fg-color--lighter);
+  border-radius: 0.1rem;
+  background: var(--md-default-bg-color);
+  color: var(--md-default-fg-color);
+}
+
+/* The theme indents and spaces out lists. */
+.xl-panel .cm-tooltip ul,
+.xl-panel .cm-tooltip li {
+  margin: 0;
+}
+
+.xl-panel .cm-tooltip.cm-tooltip-autocomplete > ul {
+  font: inherit;
+}
+
+.xl-panel .cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected] {
+  background: var(--md-accent-fg-color);
+  color: var(--md-accent-bg-color);
+}
+
+.xl-help {
+  max-width: 25rem;
+  padding: 0.2rem 0.4rem;
+}
+
+.xl-current-argument {
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.xl-hl-comment { color: var(--md-code-hl-comment-color); }
+.xl-hl-string { color: var(--md-code-hl-string-color); }
+.xl-hl-number { color: var(--md-code-hl-number-color); }
+.xl-hl-keyword { color: var(--md-code-hl-keyword-color); }
+.xl-hl-function { color: var(--md-code-hl-function-color); }
+.xl-hl-operator { color: var(--md-code-hl-operator-color); }
+
+.xl-title {
+  font-weight: 700;
+}
+
+.xl-command {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1ch;
+  margin: 0.4rem 0;
+  padding: 0.4rem 0;
+  border-block: 1px solid var(--md-default-fg-color--lightest);
+}
+
+.xl-command .md-button {
+  margin: 0;
+  padding: 0.2rem 0.8rem;
+}
+
+.xl-command .md-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

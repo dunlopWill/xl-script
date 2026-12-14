@@ -55,13 +55,18 @@ coverage:
     uv run --python=3.13 coverage report
     uv run --python=3.13 coverage html
 
+# Build the files for the "Try it" page (needs Node.js)
+docs-assets:
+    npm ci --prefix web
+    npm run build --prefix web
+
 # Serve docs locally with live reload
-docs-serve:
+docs-serve: docs-assets
     -lsof -ti :8000 | xargs kill
     uv run --group docs zensical serve
 
 # Build docs (strict mode, fails on warnings)
-docs-build:
+docs-build: docs-assets
     uv run --group docs zensical build --clean
 
 # Build the project, useful for checking that packaging is correct
