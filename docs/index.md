@@ -1,25 +1,104 @@
 # xl-script
 
-**If you can write a spreadsheet formula, you can write a script.**
+**The programming language you already know. Time to go sheet-less.**
 
-xl-script is a small scripting language made of the formulas you already know from Excel and LibreOffice Calc. You write them in a plain text file, one per line, and run the file.
+## Vision
 
-```text title="invoice.xlscript"
-# Work out an invoice
-hours = 12
-rate = 85
-discount = IF(hours >= 10, 5%, 0)
-total = hours * rate * (1 - discount)
+Everyone should be able to script with confidence and safety.
 
-"Amount due: " & TEXT(total, "#,##0.00")
+## Features
+
+- [Batteries included](#batteries-included)
+- [Auto-completion](#auto-completion)
+- [Help with mistakes](#help-with-mistakes)
+- [IDE support](#ide-support)
+
+### Batteries included
+
+The functions and abstractions you want to use are immediately available to you.
+
+#### TODO Example re SUMIF
+
+See [functions](./functions.md) for a full list.
+
+### Auto-completion
+
+The REPL suggests variables and functions as you type, saving you from looking up details in the docs.
+
+#### TODO interactive example
+
+### Help with mistakes
+
+`xl-script --check` checks your whole script before running it and helps you to identify mistakes:
+
+```bash
+xl_script --check buggy.xlscript
+# buggy.xlscript:1:1: Unknown function `SUMM`. Did you mean `SUM`?
 ```
 
-```text title="Output"
-Amount due: 969.00
-```
+### IDE support
 
-[Start the tutorial](tutorial.md){ .md-button .md-button--primary }
-[Try it in your browser](try-it.md){ .md-button }
+There is an LSP for xl-script and a VS Code extension:
+
+#### TODO VS Code extension example
+
+#### TODO LSP in action example
+
+## Philosophy
+
+xl-script is designed around the following principles:
+
+- [Familiarity](#familiarity)
+- [Portability](#portability)
+- [Read-only](#read-only)
+- [Trustable](#trustable)
+- [Usability](#usability)
+
+### Familiarity
+
+Many white-collar workers have, unwittingly, learned to program in spreadsheets by applying formulas/functions:
+
+> "…Excel is the world’s most widely used functional programming language."" - [Simon Peyton Jones](https://simon.peytonjones.org/)
+
+And, they have demonstrated technical aptitude for some time:
+
+> "…it turns out that people in the accounts department have been doing FP [Functional Programming] for longer than they [developers] have." - [Kevlin Henney](https://x.com/kevlinhenney?lang=en)
+
+Often the next suggested step is to learn a new programming or scripting language like Python. But this often requires time that not everyone always has.
+
+xl-script aims to have as small a learning curve as possible and enable fluency from day one.
+
+If you can write spreadsheet formulas, you can already write xl-script.
+
+### Portability
+
+People should be able to use their skills outside of the place they acquired them.
+
+xl-script allows you to use your existing knowledge independently of the spreadsheet applications where they were first practiced.
+
+### Read-only
+
+To give people confidence that their script won't cause any damage. They should be able to script without worrying about the impact of side-effects.
+
+xl-script takes a read-only approach. You cannot create, update or delete files on your system with it. This is a core feature rather than a limitation.
+
+### Trustable
+
+Increasingly, the world is leaning towards AI assisted and agentic engineering.
+
+This often takes the form of AI agents generating scripts and small programmes to complete work.
+
+Such scripts are the source of trust of what the AI did. Summaries and descriptions can be misleading and/or incomplete. The code contains the full details.
+
+xl-script aims to be a code medium that is easy to understand, so that users can validate and trust in the implementation AI gives.
+
+### Usability
+
+xl-script optimizes for ease of use.
+
+For example, the REPL includes completion functionality to save you from looking up features from the docs.
+
+There is only the standard library and everything is included by default. You don't need to import anything, its just available to you immediately.
 
 ## You've been programming all along
 
