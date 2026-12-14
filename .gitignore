@@ -55,6 +55,9 @@ node_modules/
 docs/javascripts/
 docs/wheels/
 
+# Built by editors/vscode
+*.vsix
+
 # IDE files
 # .idea/
 # .vscode/

@@ -69,6 +69,19 @@ docs-serve: docs-assets
 docs-build: docs-assets
     uv run --group docs zensical build --clean
 
+# Build the VS Code extension (needs Node.js)
+vscode-build:
+    npm ci --prefix editors/vscode
+    npm run package --prefix editors/vscode
+
+# Build the VS Code extension and install it
+vscode-install: vscode-build
+    code --install-extension editors/vscode/xlscript.vsix --force
+
+# Test the extension inside VS Code
+vscode-test: vscode-build
+    npm test --prefix editors/vscode
+
 # Build the project, useful for checking that packaging is correct
 build:
     rm -rf build
