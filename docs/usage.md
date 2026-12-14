@@ -106,7 +106,7 @@ The extension isn't in the Marketplace yet, so build it from a copy of the [repo
 just vscode-install
 ```
 
-Then open a `.xlscript` file. Point at a function to see what it does. If VS Code can't find `xl_script`, set `xlscript.path` in your settings to its full path.
+Then open a `.xlscript` file. Press the play button at the top right, or Ctrl+F5, to save and run it. Point at a function to see what it does. If VS Code can't find `xl_script`, set `xlscript.path` in your settings to its full path.
 
 ### Other editors
 

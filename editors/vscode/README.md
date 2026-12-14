@@ -2,6 +2,7 @@
 
 Help with writing [xl-script](https://dunlopWill.github.io/xl-script/) files in VS Code. Open a `.xlscript` file to get:
 
+- a play button that runs the script, or press Ctrl+F5
 - colours and a file icon
 - mistakes underlined as you type
 - suggestions for variables and functions

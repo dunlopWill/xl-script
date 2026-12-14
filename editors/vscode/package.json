@@ -80,9 +80,32 @@
     },
     "commands": [
       {
+        "command": "xlscript.run",
+        "title": "Run Script",
+        "category": "xl-script",
+        "icon": "$(play)",
+        "enablement": "editorLangId == xlscript"
+      },
+      {
         "command": "xlscript.restart",
         "title": "Restart Language Server",
         "category": "xl-script"
+      }
+    ],
+    "menus": {
+      "editor/title/run": [
+        {
+          "command": "xlscript.run",
+          "when": "resourceLangId == xlscript",
+          "group": "navigation"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "xlscript.run",
+        "key": "ctrl+f5",
+        "when": "editorTextFocus && editorLangId == xlscript && !inDebugMode"
       }
     ]
   },
