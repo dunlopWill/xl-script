@@ -50,8 +50,13 @@ function setUpScript(pyodide, page, analysis) {
 }
 
 function setUpRepl(pyodide, page, analysis) {
-  // Suggest the variables that are set in the REPL too.
-  const replAnalysis = { ...analysis, complete: fromJson(page.complete_repl) };
+  // Include the variables that are set in the REPL too.
+  const replAnalysis = {
+    ...analysis,
+    complete: fromJson(page.complete_repl),
+    function_at: fromJson(page.function_at_repl),
+    signature_at: fromJson(page.signature_at_repl),
+  };
   createReplInput(replInput, replAnalysis, (line) => {
     print(replOutput, `> ${line}`);
     pyodide.setStdout({ batched: (text) => print(replOutput, text) });

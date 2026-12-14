@@ -133,7 +133,8 @@ const functionHelp = hoverTooltip(({ state }, pos) => {
       "xl-help",
       element("code", "", found.signature),
       element("div", "", found.description),
-      element("div", "", "Example: ", element("code", "", found.example)),
+      // Functions that the script defines have no example.
+      ...(found.example ? [element("div", "", "Example: ", element("code", "", found.example))] : []),
     ),
   });
   return { pos: from, end: to, create };

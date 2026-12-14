@@ -83,7 +83,9 @@ Top seller: Cal
 - `SORT` and `UNIQUE` compare whole rows, so they leave `{3, 1, 2}` unchanged. Store lists you'll pass to them as columns.
 
 **Functions of your own**
-- Write `LAMBDA` directly inside `MAP`, `REDUCE`, `SCAN`, `BYROW`, `BYCOL` or `MAKEARRAY`. A `LAMBDA` can't be stored in a variable and called later.
+- Name a `LAMBDA` to reuse it: `tax = LAMBDA(x, x * 20%)`, then `tax(50)`. Or write it directly inside `MAP`, `REDUCE`, `SCAN`, `BYROW`, `BYCOL` or `MAKEARRAY`.
+- For each item of an array, use `MAP(sales, tax)`. `tax(sales)` passes the whole array, so `MIN`, `MAX` or `SUM` inside it silently combine every item.
+- A function can't call itself, return another `LAMBDA`, or share a name with a built-in function. It keeps the variable values from when it was defined.
 
 **Output**
 - A bare array prints in Python style, such as `[[120.0 0]]`. Use `TEXTJOIN` with `CHAR(10)` for one item per line, and `TEXT` to format numbers.

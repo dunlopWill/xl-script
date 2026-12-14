@@ -225,7 +225,7 @@
   "ISREF": {"category": "Information", "args": ["value"], "doc": "Returns TRUE if a value is a reference.", "example": "ISREF(1)"},
   "ISTEXT": {"category": "Information", "args": ["value"], "doc": "Returns TRUE if a value is text.", "example": "ISTEXT(\"a\")"},
   "KURT": {"category": "Statistics", "args": ["number1", "[number2]", "..."], "doc": "Returns the kurtosis of a set of numbers, which shows how heavy its tails are.", "example": "KURT(3, 4, 5, 2, 3, 4, 5, 6, 4, 7)"},
-  "LAMBDA": {"category": "Logic", "args": ["parameter_or_calculation", "..."], "doc": "Creates a function to use with MAP, REDUCE and similar functions.", "example": "MAP({1,2,3}, LAMBDA(x, x * 2))"},
+  "LAMBDA": {"category": "Logic", "args": ["parameter_or_calculation", "..."], "doc": "Creates a function that you can name, or use with MAP, REDUCE and similar functions.", "example": "MAP({1,2,3}, LAMBDA(x, x * 2))"},
   "LARGE": {"category": "Statistics", "args": ["array", "k"], "doc": "Returns the k-th largest value in an array.", "example": "LARGE({5,9,7}, 2)", "common": true},
   "LCM": {"category": "Maths", "args": ["number1", "[number2]", "..."], "doc": "Returns the least common multiple.", "example": "LCM(24, 36)"},
   "LEFT": {"category": "Text", "args": ["text", "[num_chars]"], "doc": "Returns characters from the start of text.", "example": "LEFT(\"hello\", 2)", "common": true},

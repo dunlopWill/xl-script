@@ -15,6 +15,7 @@ Every value is one of these:
 | [TRUE or FALSE](#true-and-false) | `TRUE` | Answers to yes or no questions |
 | [Error](#errors) | `#DIV/0!` | Showing that something went wrong |
 | [List or table](#lists-and-tables) | `{1200, 950, 1430}` | Several values together |
+| [Function](#functions) | `LAMBDA(s, s * 5%)` | A calculation you want to reuse |
 
 And these are the things you can do with them:
 
@@ -24,7 +25,7 @@ And these are the things you can do with them:
 | [Name a value](#name-a-value) | `rate = 85` |
 | [Combine values with operators](#combine-values-with-operators) | `price * 2` |
 | [Use a function](#use-a-function) | `ROUND(total, 2)` |
-| [Write your own rule](#write-your-own-rule) | `LAMBDA(s, s * 10%)` |
+| [Write your own function](#write-your-own-function) | `double = LAMBDA(x, x * 2)` |
 
 ## Values
 
@@ -160,6 +161,29 @@ sales * 10%
 
 Lists and tables are the same thing in different shapes. Excel calls them both **arrays**, and you'll see that word in the names of some function arguments.
 
+### Functions
+
+A function you make with `LAMBDA` is a value too. You can name it, give it another name, or give it to a function such as `MAP`:
+
+```text title="function-values.xlscript"
+commission = LAMBDA(s, s * 5%)
+fee = commission
+
+fee(1200)
+SUM(MAP({1200, 950}, commission))
+```
+
+```text title="Output"
+60.0
+107.5
+```
+
+It's more limited than the other values. You can't show a function on a line of its own, calculate with it, as in `commission * 2`, put it in a list, or get one back from another function.
+
+Only functions you make yourself work this way. To use a built-in function with `MAP`, put it inside a `LAMBDA`, as in `MAP(sales, LAMBDA(s, ROUND(s, 0)))`.
+
+See [Write your own function](#write-your-own-function) for how to make one.
+
 ## Actions
 
 A script is a series of lines that run once, from top to bottom. Each line either shows a result or names a value. Blank lines and [comments](#leave-a-comment) are skipped.
@@ -238,34 +262,69 @@ ROUND(AVERAGE(sales), 2)
 
 Functions do most of the work in xl-script. Even making a decision is a function, `IF`. They're all available straight away, with nothing to import. See [the full list](functions.md).
 
-### Write your own rule
+### Write your own function
 
-`LAMBDA` describes a calculation of your own. Give it a name for the value it receives, then the formula to work out. Functions such as `MAP` then use it on each value in a list:
+If you use the same calculation more than once, turn it into a function. `LAMBDA` takes names for the values it receives, then the formula to work out. Give it a name, and use it like any other function:
 
-```text title="rule.xlscript"
-sales = {1200, 950, 1430}
-bonuses = MAP(sales, LAMBDA(s, MAX(s - 1000, 0) * 10%))
+```text title="commission-rule.xlscript"
+# 5% on the first 1,000, and 10% on the rest
+commission = LAMBDA(s, MIN(s, 1000) * 5% + MAX(s - 1000, 0) * 10%)
 
-TEXTJOIN(", ", TRUE, bonuses)
+commission(1200)
+commission(950)
 ```
 
 ```text title="Output"
-20, 0, 43
+70.0
+47.5
 ```
 
-Here `s` stands for each sale in turn, and only exists inside the `LAMBDA`.
+Here `s` stands for the sale, and only exists inside the `LAMBDA`. For more than one value, add more names:
 
-These functions accept a `LAMBDA`:
+```text title="with-tax.xlscript"
+with_tax = LAMBDA(price, rate, price * (1 + rate))
 
-| Function | What it does with your rule |
+with_tax(50, 20%)
+```
+
+```text title="Output"
+60.0
+```
+
+Some rules to know:
+
+- Define a function before the lines that use it. It can use functions you defined earlier, but not itself.
+- You can't reuse the name of a [built-in function](functions.md), such as `SUM`.
+- A function remembers the variables it was made with. If you change one of them later, the function [doesn't change](tutorial.md#3-give-things-names).
+
+#### Use it on a list
+
+To use your function on each value in a list, give it to `MAP`:
+
+```text title="each-sale.xlscript"
+sales = {1200, 950, 1430}
+commission = LAMBDA(s, MIN(s, 1000) * 5% + MAX(s - 1000, 0) * 10%)
+
+TEXTJOIN(", ", TRUE, MAP(sales, commission))
+```
+
+```text title="Output"
+70, 47.5, 93
+```
+
+Don't write `commission(sales)` here. That gives the function the whole list at once, so `MIN` and `MAX` would each look at every sale together and the answer would be wrong.
+
+For a rule you only need once, you can put the `LAMBDA` straight inside `MAP`, as in `MAP(sales, LAMBDA(s, s * 10%))`.
+
+These functions can use a function of yours:
+
+| Function | What it does with your function |
 | --- | --- |
 | `MAP` | Uses it on each value |
 | `BYROW`, `BYCOL` | Uses it on each row or column |
 | `REDUCE` | Combines all the values into one result |
 | `SCAN` | Like `REDUCE`, but keeps each step, such as a running total |
 | `MAKEARRAY` | Builds a new table from row and column numbers |
-
-Always write the `LAMBDA` directly inside one of these functions. Unlike in Excel, you can't give it a name and use it later.
 
 ### Leave a comment
 
@@ -295,7 +354,8 @@ names = {"Ana", "Ben", "Cal"}
 sales = {1200, 950, 1430}
 target = 1000
 
-bonuses = MAP(sales, LAMBDA(s, MAX(s - target, 0) * 10%))
+bonus = LAMBDA(s, MAX(s - target, 0) * 10%)
+bonuses = MAP(sales, bonus)
 all_on_target = MIN(sales) >= target
 
 "Total bonus: " & TEXT(SUM(bonuses), "0.00")

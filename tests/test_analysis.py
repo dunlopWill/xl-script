@@ -5,12 +5,22 @@ import logging
 import pytest
 
 from xl_script import cli
-from xl_script.analysis import CATALOGUE, KNOWN_FUNCTIONS, check, complete, highlight, signature_at
+from xl_script.analysis import (
+    CATALOGUE,
+    KNOWN_FUNCTIONS,
+    Variable,
+    check,
+    complete,
+    function_at,
+    highlight,
+    signature_at,
+)
 
 
 @pytest.fixture(autouse=True)
 def clear_names():
     cli.names.clear()
+    cli.variables.clear()
 
 
 def problems(text):
@@ -36,6 +46,14 @@ VALID = [
     "stdev.s(1, 2)",
     "LET(a, 1, b, a + 1, a + b)",
     "SUM(MAP({1,2}, LAMBDA(v, v * 2)))",
+    "SUM(MAP({1,2}, LAMBDA(x, SUM(MAP({1,2}, LAMBDA(y, x * y))))))",
+    "double = LAMBDA(x, x * 2)\nDouble(4) + double(1)\nSUM(MAP({1,2}, double))",
+    "inc = LAMBDA(x, x + 1)\ntwice = LAMBDA(f, x, f(f(x)))\ntwice(inc, 5)",
+    "inc = LAMBDA(x, x + 1)\ninc = LAMBDA(x, inc(x) * 2)\ninc(1)",
+    "inc = LAMBDA(x, x + 1)\nadd_one = inc\nadd_one(1)",
+    "LET(f, LAMBDA(x, x * 2), f(4))",
+    'greeting = LAMBDA("a, (b)")\ngreeting()',
+    "max = 3\nMAX(1, max)",
 ]
 
 
@@ -81,6 +99,9 @@ def test_valid_scripts_have_no_mistakes_and_run(text):
         ("LAMBDA()", "LAMBDA()", "Not a valid formula"),
         (",%", ",%", "Not a valid formula"),
         ("SUM(1;2)", "SUM(1;2)", "Not a valid formula"),
+        ("sum = LAMBDA(x, x)\nsum(1, 2)", "sum", "already a built-in function"),
+        ("countdown = LAMBDA(n, countdown(n - 1))", "countdown", "can't use itself"),
+        ("adder = LAMBDA(n, LAMBDA(x, x + n))", "LAMBDA", "can't be another `LAMBDA`"),
     ],
 )
 def test_mistakes(text, underlined, message):
@@ -89,6 +110,64 @@ def test_mistakes(text, underlined, message):
     assert line == 1
     assert actual == underlined
     assert message in actual_message
+
+
+FUNCTION = "Commission = LAMBDA(sale, rate, sale * rate)"
+
+
+@pytest.mark.parametrize(
+    ("line", "underlined", "message"),
+    [
+        ("commission(1)", "commission", "`Commission(sale, rate)` needs 2 arguments, but got 1"),
+        ("comission(1, 2)", "comission", "Did you mean `Commission`?"),
+        ("commission", "commission", "is a function. To use it, write `Commission(sale, rate)`"),
+        ("commission * 2", "commission", "is a function"),
+        ("ROUND(commission, 2)", "commission", "is a function"),
+        ("LAMBDA(x, commission)", "commission", "is a function"),
+        ("price = 3", None, None),
+        ("total = 5 * commission(1, 2)", None, None),
+        ("MAP({1,2}, {3,4}, commission)", None, None),
+    ],
+)
+def test_functions_that_the_script_defines(line, underlined, message):
+    found = problems(f"{FUNCTION}\n{line}")
+
+    if message is None:
+        assert found == []
+        return
+    [(number, actual, actual_message)] = found
+    assert (number, actual) == (2, underlined)
+    assert message in actual_message
+
+
+def test_calling_a_value():
+    [(_, underlined, message)] = problems("price = 5\ntotal = price\ntotal(3)")
+
+    assert underlined == "total"
+    assert message == "`total` is a value, not a function. To multiply, use `*`"
+
+
+def test_unfinished_function_is_only_reported_once():
+    assert [line for line, _, _ in problems("f = LAMBDA(x, (x * 2)\nf(1)")] == [1]
+
+
+def test_help_for_functions_that_the_script_defines():
+    text = f"{FUNCTION}\ncommission(5, "
+    variable = Variable("Commission", ["sale", "rate"], "LAMBDA(sale, rate, sale * rate)")
+
+    for found in (signature_at(text, 2, 14), signature_at("commission(5, ", 1, 14, [variable])):
+        assert found and found.active == 1
+        assert found.label == "Commission(sale, rate)"
+    too_many = signature_at(text + "1, ", 2, 17)
+    assert too_many and too_many.active is None
+    assert signature_at("total = 1\ntotal(", 2, 6) is None
+
+    item = complete(f"{FUNCTION}\ncomm", 2, 4)[0]
+    assert (item.label, item.kind, item.signature) == ("Commission", "function", "Commission(sale, rate)")
+
+    help = function_at(text, 2, 3)
+    assert help and help.signature == "Commission(sale, rate)"
+    assert help.description == "Defined as LAMBDA(sale, rate, sale * rate)"
 
 
 def test_suggests_variable_with_original_spelling():
@@ -109,7 +188,7 @@ def test_variable_must_be_defined_before_use():
 
 
 def test_accepts_variables_that_are_already_defined():
-    assert check("price * 2", ["PRICE"]) == []
+    assert check("price * 2", [Variable("PRICE")]) == []
 
 
 def test_mistake_in_assignment_is_not_repeated_on_later_lines():
@@ -175,7 +254,7 @@ def test_no_completions_in_comments_or_text(text):
 
 
 def test_complete_includes_variables_already_defined():
-    assert complete("pri", 1, 3, ["Price"])[0].label == "Price"
+    assert complete("pri", 1, 3, [Variable("Price")])[0].label == "Price"
 
 
 def test_complete_puts_common_functions_first():

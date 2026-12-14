@@ -7,12 +7,14 @@ import difflib
 import json
 import re
 import warnings
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from importlib.resources import files
 from importlib.util import find_spec
 
 import formulas
+
+from xl_script.parser import parse
 
 
 @dataclass(frozen=True)
@@ -26,8 +28,25 @@ class Diagnostic:
 
 
 @dataclass(frozen=True)
+class Variable:
+    """A name that a script has set. `args` is None unless it's a function, made with LAMBDA."""
+
+    name: str
+    args: list[str] | None = None
+    formula: str = ""
+
+    @property
+    def signature(self) -> str:
+        return "" if self.args is None else f"{self.name}({', '.join(self.args)})"
+
+    @property
+    def description(self) -> str:
+        return "" if self.args is None else f"Defined as {self.formula}"
+
+
+@dataclass(frozen=True)
 class Item:
-    """A completion. `signature` and `description` are empty for variables."""
+    """A completion. `signature` and `description` are empty for variables that aren't functions."""
 
     label: str
     kind: str  # "variable" or "function"
@@ -43,6 +62,21 @@ class Signature:
     args: list[str]
     active: int | None  # None if there are too many arguments.
     description: str
+
+    @property
+    def label(self) -> str:
+        return f"{self.name}({', '.join(self.args)})"
+
+
+@dataclass(frozen=True)
+class FunctionHelp:
+    """Help for the function name between two columns. `example` is empty for functions that the script defines."""
+
+    start: int
+    end: int
+    signature: str
+    description: str
+    example: str = ""
 
 
 @dataclass(frozen=True)
@@ -80,6 +114,8 @@ warnings.filterwarnings("ignore", category=SyntaxWarning)
 # Copied at import, because `formulas` adds unknown names to its own dictionary when a script uses them.
 # LET and LAMBDA are handled by its parser instead of being listed.
 KNOWN_FUNCTIONS = frozenset(formulas.get_functions()) | {"LET", "LAMBDA"}
+# Functions that can be given another function to use.
+TAKES_FUNCTION = {"MAP", "REDUCE", "SCAN", "BYROW", "BYCOL", "MAKEARRAY", "GROUPBY", "PIVOTBY", "LET"}
 COMMON_FUNCTIONS = [name for name, entry in CATALOGUE.items() if entry.common]
 # Common functions come first. Functions without help aren't suggested, because they don't work in a script:
 # they need spreadsheet cells or extra packages, or are only used inside `formulas`.
@@ -125,10 +161,28 @@ def split_assignment(line: str) -> tuple[str, str]:
     return "", line
 
 
-def check(text: str, defined: Iterable[str] = ()) -> list[Diagnostic]:
-    """Return the mistakes in a script, in order. `defined` is the names of variables that are already set."""
+def define(name: str, expr: str, variables: Mapping[str, Variable]) -> Variable:
+    """Describe the variable that an assignment sets. `variables` is the ones before it, by uppercase name."""
+    tokens = [token for token in _scan(expr, 0) if token.kind != "space"]
+    if len(tokens) == 1 and (same := variables.get(tokens[0].text.upper())):
+        return Variable(name, same.args, same.formula)
+    return Variable(name, _lambda_args(tokens), expr.strip())
+
+
+def _define_all(lines, defined):
+    """Return the variables that are set after some lines, by uppercase name."""
+    variables = {variable.name.upper(): variable for variable in defined}
+    for line in lines:
+        name, expr = split_assignment(line)
+        if name:
+            variables[name.upper()] = define(name, expr, variables)
+    return variables
+
+
+def check(text: str, defined: Iterable[Variable] = ()) -> list[Diagnostic]:
+    """Return the mistakes in a script, in order. `defined` is the variables that are already set."""
     diagnostics = []
-    variables = {name.upper(): name for name in defined}
+    variables = _define_all([], defined)
     for number, line in enumerate(text.split("\n"), 1):
         if not line.strip() or line.lstrip().startswith("#"):
             continue
@@ -137,7 +191,7 @@ def check(text: str, defined: Iterable[str] = ()) -> list[Diagnostic]:
         diagnostics += [Diagnostic(number, start, end, message) for start, end, message in sorted(problems)]
         if name:
             # Define it even if the formula is wrong, so later lines don't report the same mistake again.
-            variables[name.upper()] = name
+            variables[name.upper()] = define(name, expr, variables)
     return diagnostics
 
 
@@ -147,10 +201,10 @@ def word_before(text: str) -> str:
     return match.group() if match else ""
 
 
-def complete(text: str, line: int, col: int, defined: Iterable[str] = ()) -> list[Item]:
+def complete(text: str, line: int, col: int, defined: Iterable[Variable] = ()) -> list[Item]:
     """Return the variables and functions that could be typed at a position, variables first.
 
-    `defined` is the names of variables that are already set.
+    `defined` is the variables that are already set.
     """
     lines = text.split("\n")
     before = lines[line - 1][:col]
@@ -158,22 +212,24 @@ def complete(text: str, line: int, col: int, defined: Iterable[str] = ()) -> lis
         return []
     prefix = word_before(before).upper()
 
-    variables = {name.upper(): name for name in defined}
-    for earlier in lines[: line - 1]:
-        name, _ = split_assignment(earlier)
-        if name:
-            variables[name.upper()] = name
-
-    items = [Item(name, "variable") for key, name in sorted(variables.items()) if key.startswith(prefix)]
+    items = [
+        Item(found.name, "variable" if found.args is None else "function", found.signature, found.description)
+        for key, found in sorted(_define_all(lines[: line - 1], defined).items())
+        if key.startswith(prefix)
+    ]
     for name in SUGGESTED_FUNCTIONS:
         if name.startswith(prefix) and CATALOGUE[name].is_available:
             items.append(Item(name, "function", signature_text(name), CATALOGUE[name].doc))
     return items
 
 
-def signature_at(text: str, line: int, col: int) -> Signature | None:
-    """Return help for the innermost function call around a position, or None if there isn't any."""
-    before = text.split("\n")[line - 1][:col]
+def signature_at(text: str, line: int, col: int, defined: Iterable[Variable] = ()) -> Signature | None:
+    """Return help for the innermost function call around a position, or None if there isn't any.
+
+    `defined` is the variables that are already set.
+    """
+    lines = text.split("\n")
+    before = lines[line - 1][:col]
     if before.lstrip().startswith("#"):
         return None
     tokens = _scan(before, 0)
@@ -181,26 +237,49 @@ def signature_at(text: str, line: int, col: int) -> Signature | None:
     unfinished = next((index for index, token in enumerate(tokens) if token.text == '"'), len(tokens))
     _, unclosed = _walk_calls(tokens[:unfinished])
     call = next((call for call in reversed(unclosed) if call), None)
-    if not call or call.name.text.upper() not in CATALOGUE:
+    if not call:
         return None
 
     name = call.name.text.upper()
-    entry = CATALOGUE[name]
     active = len(call.args) - 1
+    if name not in KNOWN_FUNCTIONS:
+        variable = _define_all(lines[: line - 1], defined).get(name)
+        if not variable or variable.args is None:
+            return None
+        return Signature(
+            variable.name, variable.args, active if active < len(variable.args) else None, variable.description
+        )
+    if name not in CATALOGUE:
+        return None
+    entry = CATALOGUE[name]
     if active >= len(entry.args):
         active = len(entry.args) - 1 if entry.max_args is None else None
     return Signature(name, entry.args, active, entry.doc)
 
 
-def function_at(text: str, line: int, col: int) -> Token | None:
-    """Return the name of the function at a position, if there is help for it."""
-    current = text.split("\n")[line - 1]
+def function_at(text: str, line: int, col: int, defined: Iterable[Variable] = ()) -> FunctionHelp | None:
+    """Return help for the function whose name is at a position, or None if there isn't any.
+
+    `defined` is the variables that are already set.
+    """
+    lines = text.split("\n")
+    current = lines[line - 1]
     if current.lstrip().startswith("#"):
         return None
     tokens = _scan(current, 0)
     for index, token in enumerate(tokens):
-        if token.start <= col <= token.end and _is_function(tokens, index) and token.text.upper() in CATALOGUE:
-            return token
+        if token.kind != "name" or not token.start <= col <= token.end:
+            continue
+        name = token.text.upper()
+        if _is_function(tokens, index) and name in KNOWN_FUNCTIONS:
+            if name not in CATALOGUE:
+                return None
+            entry = CATALOGUE[name]
+            return FunctionHelp(token.start, token.end, signature_text(name), entry.doc, entry.example)
+        variable = _define_all(lines[: line - 1], defined).get(name)
+        if variable and variable.args is not None:
+            return FunctionHelp(token.start, token.end, variable.signature, variable.description)
+        return None
     return None
 
 
@@ -244,6 +323,9 @@ def _check_line(line, name, expr, variables):
     if name and _is_reserved(name):
         start = line.index(name)
         yield start, start + len(name), f"`{name}` is reserved, so it can't be used as a variable name"
+    elif name.upper() in KNOWN_FUNCTIONS and define(name, expr, variables).args is not None:
+        start = line.index(name)
+        yield start, start + len(name), f"`{name}` is already a built-in function, so choose another name for yours"
 
     offset = len(line) - len(expr)
     if not expr.strip():
@@ -267,15 +349,17 @@ def _check_line(line, name, expr, variables):
                 yield token.start, token.end, "Unexpected `\\`"
         for token in undefined:
             yield token.start, token.end, _undefined_message(token.text, variables)
+        local = _local_names(tokens)
         for call in _calls(tokens):
-            if message := _call_error(call):
+            if message := _call_error(call, name, variables, local):
                 yield call.name.start, call.name.end, message
+        yield from _misplaced_functions(tokens, name, variables, local)
 
 
 def _parse(expr):
     """Return the tokens `formulas` finds in a formula, or None if it isn't valid."""
     try:
-        return formulas.Parser().ast("=" + expr.strip())[0]
+        return parse(expr)[0]
     except Exception:
         # Usually a FormulaError, but some invalid formulas make the parser fail with other errors.
         return None
@@ -329,8 +413,21 @@ def _walk_calls(tokens):
     return calls, stack
 
 
-def _undefined_names(tokens, variables):
-    local = set()  # Names created by LET and LAMBDA.
+def _lambda_args(tokens):
+    """Return the names a LAMBDA takes, or None if a formula isn't just a LAMBDA. The tokens have no spaces."""
+    if not tokens or tokens[0].text.upper() != "LAMBDA" or not (calls := _calls(tokens)):
+        return None
+    *args, _ = calls[0].args
+    inside = {token for arg in calls[0].args for token in arg}
+    # The LAMBDA ends with the formula, or its closing bracket is missing, which is reported separately.
+    if tokens[-1] in inside or tokens[-2] in inside:
+        return ["".join(token.text for token in arg) for arg in args]
+    return None
+
+
+def _local_names(tokens):
+    """Return the names created by LET and LAMBDA, in uppercase."""
+    local = set()
     for call in _calls(tokens):
         function = call.name.text.upper()
         if function in ("LET", "LAMBDA"):
@@ -338,6 +435,11 @@ def _undefined_names(tokens, variables):
             for arg in call.args[:-1:step]:
                 if len(arg) == 1:
                     local.add(arg[0].text.upper())
+    return local
+
+
+def _undefined_names(tokens, variables):
+    local = _local_names(tokens)
     return [
         token
         for index, token in enumerate(tokens)
@@ -350,27 +452,66 @@ def _undefined_names(tokens, variables):
 def _undefined_message(name, variables):
     key = name.upper()
     if match := difflib.get_close_matches(key, variables, n=1):
-        return f"`{name}` isn't defined yet. Did you mean `{variables[match[0]]}`?"
+        return f"`{name}` isn't defined yet. Did you mean `{variables[match[0]].name}`?"
     if key in KNOWN_FUNCTIONS:
         return f"`{name}` isn't defined yet. To use the function, write `{signature_text(key) or key + '()'}`"
     return f"`{name}` isn't defined yet"
 
 
-def _call_error(call):
+def _misplaced_functions(tokens, assigned, variables, local):
+    """Find functions used as if they were values. They can only be renamed, or given to a function that uses them."""
+    tokens = [token for token in tokens if token.kind != "space"]
+    allowed = set(tokens) if assigned and len(tokens) == 1 else set()
+    for call in _calls(tokens):
+        name = call.name.text.upper()
+        if name == "LAMBDA" and _lambda_args(call.args[-1]) is not None:
+            token = call.args[-1][0]
+            yield token.start, token.end, "The result of a `LAMBDA` can't be another `LAMBDA`"
+        args = call.args[:-1] if name == "LET" else call.args
+        if name in TAKES_FUNCTION or (name not in KNOWN_FUNCTIONS and name in local | variables.keys()):
+            allowed |= {arg[0] for arg in args if len(arg) == 1}
+    for index, token in enumerate(tokens):
+        if token.kind != "name" or token in allowed or _is_function(tokens, index) or token.text.upper() in local:
+            continue
+        variable = variables.get(token.text.upper())
+        if variable and variable.args is not None:
+            yield token.start, token.end, f"`{token.text}` is a function. To use it, write `{variable.signature}`"
+
+
+def _call_error(call, assigned, variables, local):
+    """Explain what's wrong with a call, if anything. `assigned` is the name that the line sets."""
     name = call.name.text.upper()
+    variable = variables.get(name)
     if name not in KNOWN_FUNCTIONS:
+        if name in local:
+            return None
+        if variable and variable.args is None:
+            return f"`{call.name.text}` is a value, not a function. To multiply, use `*`"
+        if variable:
+            count = len(variable.args)
+            return _arg_count_error(variable.signature, count, count, call.arg_count)
+        if name == assigned.upper():
+            return f"`{call.name.text}` can't use itself"
+        functions = [key for key, found in variables.items() if found.args is not None]
+        if match := difflib.get_close_matches(name, functions, n=1):
+            return f"Unknown function `{call.name.text}`. Did you mean `{variables[match[0]].name}`?"
         match = difflib.get_close_matches(name, COMMON_FUNCTIONS, n=1) or difflib.get_close_matches(
             name, SUGGESTED_FUNCTIONS, n=1
         )
         return f"Unknown function `{call.name.text}`" + (f". Did you mean `{match[0]}`?" if match else "")
 
+    if variable and variable.args is not None:
+        return None  # The script tried to replace a built-in function, which has already been reported.
     entry = CATALOGUE.get(name)
     if not entry:
         return None
     if not entry.is_available:
         return f"`{name}` needs the `tables` extra. Install it with: uv tool install 'xlscriptpy[tables]'"
-    low, high = entry.min_args, entry.max_args
-    if call.arg_count >= low and (high is None or call.arg_count <= high):
+    return _arg_count_error(signature_text(name), entry.min_args, entry.max_args, call.arg_count)
+
+
+def _arg_count_error(signature, low, high, count):
+    if count >= low and (high is None or count <= high):
         return None
     if high is None:
         expected = f"at least {low}"
@@ -379,7 +520,7 @@ def _call_error(call):
     else:
         expected = f"{low} to {high}"
     plural = "" if (high or low) == 1 else "s"
-    return f"`{signature_text(name)}` needs {expected} argument{plural}, but got {call.arg_count}"
+    return f"`{signature}` needs {expected} argument{plural}, but got {count}"
 
 
 def signature_text(name: str) -> str:

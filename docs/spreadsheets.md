@@ -63,7 +63,21 @@ TEXTJOIN(", ", TRUE, TEXT(commission, "0.00"))
 Total: 250.50
 ```
 
-`LAMBDA(s, ...)` means "call each item `s`, then work this out". `MAP` does it for every item. `LAMBDA` only works inside functions like `MAP`, so you can't give one a name and use it later.
+`LAMBDA(s, ...)` means "call each item `s`, then work this out". `MAP` does it for every item.
+
+You can also give a `LAMBDA` a name and use it like any other function, without the Name Manager:
+
+```text title="tiers.xlscript"
+commission = LAMBDA(s, MIN(s, 1000) * 5% + MAX(s - 1000, 0) * 10%)
+
+commission(1200)
+```
+
+```text title="Output"
+70.0
+```
+
+See [Write your own function](building-blocks.md#write-your-own-function) for more.
 
 ## Finding functions
 

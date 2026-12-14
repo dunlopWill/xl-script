@@ -13,7 +13,7 @@ runner = CliRunner()
 @pytest.fixture(autouse=True)
 def clear_names():
     cli.names.clear()
-    cli.spellings.clear()
+    cli.variables.clear()
 
 
 def test_runs_script_file(tmp_path):
@@ -142,3 +142,32 @@ def test_lsp_explains_missing_packages(monkeypatch):
 
     assert result.exit_code == 1
     assert "xlscriptpy[lsp]" in result.output
+
+
+@pytest.mark.parametrize(
+    ("lines", "output"),
+    [
+        (["tier = LAMBDA(s, MIN(s, 1000) * 5% + MAX(s - 1000, 0) * 10%)", "tier(1200)", "tier(950)"], "70.0\n47.5\n"),
+        # A function keeps the values it was made with.
+        (["rate = 2", "scale = LAMBDA(x, x * rate)", "rate = 10", "scale(3)"], "6.0\n"),
+        # Functions can use each other, and arguments are matched by position rather than name.
+        (["k = 10", "h = LAMBDA(b, a, b - a * k)", "m = LAMBDA(z, h(z, 1) + k)", "h(100, 2)", "m(3)"], "80.0\n3.0\n"),
+        (["inc = LAMBDA(x, x + 1)", 'IFERROR(inc(1 / 0), "None")'], "None\n"),
+        (["inc = LAMBDA(x, x + 1)", "SUM(MAP({1, 2}, LAMBDA(v, inc(v) * 2)))"], "10.0\n"),
+    ],
+)
+def test_functions_that_the_script_defines(tmp_path, lines, output):
+    script = tmp_path / "script.xlscript"
+    script.write_text("\n".join(lines), encoding="utf-8")
+
+    result = runner.invoke(cli.app, [str(script)])
+
+    assert result.exit_code == 0, result.output
+    assert result.output == output
+
+
+def test_repl_remembers_functions():
+    result = runner.invoke(cli.app, [], input="Double = LAMBDA(x, x * 2)\ndouble(4)\ndouble(1, 2)\n\n")
+
+    assert "8.0" in result.output
+    assert "`Double(x)` needs 1 argument, but got 2" in result.output
