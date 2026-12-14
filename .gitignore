@@ -48,6 +48,7 @@ dmypy.json
 
 # Documentation build output
 site/
+.cache/
 
 # Built by web/build.js for the "Try it" page
 node_modules/

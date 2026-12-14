@@ -11,7 +11,7 @@ Each line of a `.xlscript` file is one Excel-style formula. `name = formula` sto
 
 Use the first that applies, and run every command below the same way:
 
-- **In the xl-script repo:** `uv run xl_script`, since a global `xl_script` may be an older version.
+- **In the xl-script repo, or a uv project that depends on `xlscriptpy`:** `uv run xl_script`, since a global `xl_script` may be a different version.
 - **Installed:** `xl_script`
 - **Otherwise:** `uvx --from 'xlscriptpy[lsp]' xl_script`
 

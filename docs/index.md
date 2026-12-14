@@ -44,4 +44,5 @@ xl-script doesn't open or change spreadsheet files, and it has no cells. You put
 - [Coming from spreadsheets](spreadsheets.md): what's the same and what's different
 - [Installation](installation.md): put xl-script on your computer
 - [Usage](usage.md): every way to run xl-script, and how to set up your editor
+- [AI agents](ai-agents.md): have an agent write scripts that you can read and check
 - [API Reference](api.md): for Python developers
