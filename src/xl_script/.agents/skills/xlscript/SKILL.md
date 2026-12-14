@@ -74,7 +74,7 @@ Top seller: Cal
 **Values**
 - Text takes straight double quotes; write `""` for a quote inside text.
 - Write numbers in full: `1000`, not `1,000` or `1e3`. `5%` works.
-- Dates are serial numbers: build them with `DATE(2026, 3, 31)` and show them with `TEXT(d, "d mmm yyyy")`.
+- Dates are serial numbers: build them with `DATE(2026, 3, 31)` and show them with `TEXT(d, "dd mmm yyyy")`. Always use `dd` and `mm`, not `d` or `m`, which show 30 as 3 and 10 as 1.
 - All data is written in the script. There are no cell references, file access or user input, so paste in or generate the data as arrays.
 
 **Arrays**

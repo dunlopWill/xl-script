@@ -120,6 +120,7 @@ xl-script doesn't open or change spreadsheet files, and it has no cells. You put
 ## Where to go next
 
 - [Tutorial](tutorial.md): go from "Hello, world!" to a month-end report
+- [Building blocks](building-blocks.md): the values and actions every script is made from
 - [Coming from spreadsheets](spreadsheets.md): what's the same and what's different
 - [Installation](installation.md): put xl-script on your computer
 - [Usage](usage.md): every way to run xl-script, and how to set up your editor

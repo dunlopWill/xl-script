@@ -9,6 +9,7 @@ extra_css = ["stylesheets/repl.css"]
 nav = [
     { "Home" = "index.md" },
     { "Tutorial" = "tutorial.md" },
+    { "Building blocks" = "building-blocks.md" },
     { "Coming from spreadsheets" = "spreadsheets.md" },
     { "Installation" = "installation.md" },
     { "Usage" = "usage.md" },
