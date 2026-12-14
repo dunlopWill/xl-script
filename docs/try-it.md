@@ -2,6 +2,8 @@
 
 Run xl-script in your browser, with nothing to install. The first load can take 15 seconds or more.
 
+Not sure what to type? Follow the [tutorial](tutorial.md) and run its scripts here.
+
 ## Run a script
 
 Edit `script.xlscript`, then press **Run** (or Ctrl+Enter) to see what changes. Try setting `qty` to 2.

@@ -29,7 +29,7 @@ dev = [
     { include-group = "typecheck" },
 ]
 lint = ["ruff"]
-test = ["coverage", "pytest", "pygls>=3.0.0"]
+test = ["coverage", "pytest", "pygls>=3.0.0", "pandas>=2.2,<4"]
 typecheck = ["ty", "pygls>=3.0.0"]
 docs = ["zensical", "mkdocstrings-python", "markdown-exec[ansi]"]
 
@@ -45,6 +45,9 @@ xl_script = "xl_script.cli:app"
 [project.optional-dependencies]
 lsp = [
     "pygls>=3.0.0",
+]
+tables = [
+    "pandas>=2.2,<4",
 ]
 
 [tool.hatch.build.targets.wheel]

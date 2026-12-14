@@ -1,5 +1,7 @@
 # Usage
 
+This page covers every way to run xl-script. If you're new to scripting, start with the [tutorial](tutorial.md).
+
 ## Run a script
 
 Write one formula or variable per line and save it as a plain text file ending in `.xlscript`, for example `script.xlscript`:
@@ -47,7 +49,23 @@ script.xlscript:4:12: Unknown function `SUMM`. Did you mean `SUM`?
 script.xlscript:7:1: `ROUND(number, num_digits)` needs 2 arguments, but got 1
 ```
 
-The exit code is 1 if there are any mistakes, and 0 if there are none. It can't find mistakes that depend on values, such as dividing by a variable that is 0. It only checks the number of arguments for common functions.
+The exit code is 1 if there are any mistakes, and 0 if there are none. It can't find mistakes that depend on values, such as dividing by a variable that is 0.
+
+## Summarise tables
+
+`GROUPBY` and `PIVOTBY` need the `tables` extra, which is a larger download. They aren't available in the browser.
+
+```sh
+uv tool install 'xlscriptpy[tables]'
+```
+
+Use a `LAMBDA` to say how to summarise each group:
+
+```text
+GROUPBY({"a";"b";"a"}, {1;2;3}, LAMBDA(v, SUM(v)))
+```
+
+To install this and the editor support together, use `'xlscriptpy[lsp,tables]'`.
 
 ## Get help in your editor
 
@@ -94,10 +112,10 @@ $ xl_script
 > price * 3
 60.0
 > prise * 3
-Error: `prise` isn't defined yet. Did you mean `PRICE`?
+Error: `prise` isn't defined yet. Did you mean `price`?
 ```
 
-As you type, the REPL suggests variables and functions. Press Tab or the arrow keys to choose one, then Enter to accept it. Inside a common function, the bottom of the screen shows what each argument is, with the current one underlined. With no suggestion list open, the up and down arrow keys go through earlier lines.
+As you type, the REPL suggests variables and functions. Press Tab or the arrow keys to choose one, then Enter to accept it. Inside a function, the bottom of the screen shows what each argument is, with the current one underlined. With no suggestion list open, the up and down arrow keys go through earlier lines.
 
 You can also [try it in your browser](try-it.md).
 

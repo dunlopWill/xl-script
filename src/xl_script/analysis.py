@@ -10,6 +10,7 @@ import warnings
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from importlib.resources import files
+from importlib.util import find_spec
 
 import formulas
 
@@ -26,7 +27,7 @@ class Diagnostic:
 
 @dataclass(frozen=True)
 class Item:
-    """A completion. `signature` and `description` are empty if there is no help for it."""
+    """A completion. `signature` and `description` are empty for variables."""
 
     label: str
     kind: str  # "variable" or "function"
@@ -51,6 +52,8 @@ class Function:
     args: list[str]
     doc: str
     example: str
+    common: bool = False
+    needs: str = ""  # A package from the `tables` extra.
 
     @property
     def min_args(self) -> int:
@@ -59,6 +62,10 @@ class Function:
     @property
     def max_args(self) -> int | None:
         return None if "..." in self.args else len(self.args)
+
+    @property
+    def is_available(self) -> bool:
+        return not self.needs or find_spec(self.needs) is not None
 
 
 CATALOGUE = {
@@ -72,11 +79,10 @@ warnings.filterwarnings("ignore", category=SyntaxWarning)
 # Copied at import, because `formulas` adds unknown names to its own dictionary when a script uses them.
 # LET and LAMBDA are handled by its parser instead of being listed.
 KNOWN_FUNCTIONS = frozenset(formulas.get_functions()) | {"LET", "LAMBDA"}
-# Common functions come first.
-SUGGESTED_FUNCTIONS = sorted(
-    (name for name in KNOWN_FUNCTIONS if not name.startswith("_") and name != "DUMMYFUNCTION"),
-    key=lambda name: (name not in CATALOGUE, name),
-)
+COMMON_FUNCTIONS = [name for name, entry in CATALOGUE.items() if entry.common]
+# Common functions come first. Functions without help aren't suggested, because they don't work in a script:
+# they need spreadsheet cells or extra packages, or are only used inside `formulas`.
+SUGGESTED_FUNCTIONS = sorted(CATALOGUE, key=lambda name: (name not in COMMON_FUNCTIONS, name))
 
 TOKEN = re.compile(
     r"""
@@ -159,9 +165,8 @@ def complete(text: str, line: int, col: int, defined: Iterable[str] = ()) -> lis
 
     items = [Item(name, "variable") for key, name in sorted(variables.items()) if key.startswith(prefix)]
     for name in SUGGESTED_FUNCTIONS:
-        if name.startswith(prefix):
-            entry = CATALOGUE.get(name)
-            items.append(Item(name, "function", signature_text(name), entry.doc if entry else ""))
+        if name.startswith(prefix) and CATALOGUE[name].is_available:
+            items.append(Item(name, "function", signature_text(name), CATALOGUE[name].doc))
     return items
 
 
@@ -353,7 +358,7 @@ def _undefined_message(name, variables):
 def _call_error(call):
     name = call.name.text.upper()
     if name not in KNOWN_FUNCTIONS:
-        match = difflib.get_close_matches(name, CATALOGUE, n=1) or difflib.get_close_matches(
+        match = difflib.get_close_matches(name, COMMON_FUNCTIONS, n=1) or difflib.get_close_matches(
             name, SUGGESTED_FUNCTIONS, n=1
         )
         return f"Unknown function `{call.name.text}`" + (f". Did you mean `{match[0]}`?" if match else "")
@@ -361,6 +366,8 @@ def _call_error(call):
     entry = CATALOGUE.get(name)
     if not entry:
         return None
+    if not entry.is_available:
+        return f"`{name}` needs the `tables` extra. Install it with: uv tool install 'xlscriptpy[tables]'"
     low, high = entry.min_args, entry.max_args
     if call.arg_count >= low and (high is None or call.arg_count <= high):
         return None

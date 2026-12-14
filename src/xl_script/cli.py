@@ -5,23 +5,13 @@ from pathlib import Path
 from typing import Annotated
 
 import formulas
-import numpy as np
 import typer
-from formulas.functions import Array
 from rich.console import Console
 
+from xl_script import fixes
 from xl_script.analysis import check, split_assignment
 
-# -------------------------------------------------------
-# TRIM fix
-
-
-def excel_trim(text):
-    return " ".join(p for p in str(text).split(" ") if p)
-
-
-formulas.get_functions()["TRIM"] = lambda x: np.vectorize(excel_trim, otypes=[object])(x).view(Array)
-# --------------------------------------------------------
+fixes.apply()
 
 names = {}
 spellings = {}  # How each name was typed, because `names` is in uppercase.

@@ -62,6 +62,7 @@ def test_valid_scripts_have_no_mistakes_and_run(text):
         ("LEN()", "LEN", "needs 1 argument, but got 0"),
         ("IF(1, 2, 3, 4)", "IF", "needs 2 to 3 arguments, but got 4"),
         ("SUM()", "SUM", "needs at least 1 argument, but got 0"),
+        ("VLOOKUP(1, {1,2})", "VLOOKUP", "needs 3 to 4 arguments, but got 2"),
         ("true = 4", "true", "reserved"),
         ("r1c1 = 4", "r1c1", "reserved"),
         ("a-b = 3", "a-b", "isn't a valid variable name"),
@@ -140,7 +141,7 @@ def test_catalogue_example_works(name, capsys):
     example = CATALOGUE[name].example
 
     assert name in KNOWN_FUNCTIONS
-    assert example.startswith(f"{name}(")
+    assert f"{name}(" in example
     assert check(example) == []
     cli.run_line(example)
     assert "#" not in capsys.readouterr().out
@@ -211,7 +212,7 @@ def test_signature_at_with_too_many_arguments():
     assert found and found.active is None
 
 
-@pytest.mark.parametrize("before", ["", "1 + ", "ROUND(1, 2)", "(1 + ", "# ROUND(", "SUMM(", "ROUND(STDEV("])
+@pytest.mark.parametrize("before", ["", "1 + ", "ROUND(1, 2)", "(1 + ", "# ROUND(", "SUMM(", "ROUND(ROW("])
 def test_no_signature(before):
     assert signature_at(before, 1, len(before)) is None
 
@@ -244,3 +245,28 @@ def test_highlight():
     ]
     lines = text.split("\n")
     assert all(lines[line - 1][token.start : token.end] == token.text for line, token in highlight(text))
+
+
+def test_functions_without_help():
+    """If this fails after updating `formulas`, add help for the new functions that work."""
+    undocumented = {name for name in KNOWN_FUNCTIONS if not name.startswith("_")} - CATALOGUE.keys()
+
+    assert undocumented == {
+        # Need spreadsheet cells.
+        *("AREAS", "COLUMN", "ISFORMULA", "ROW"),
+        # Need packages that aren't installed: statsmodels and bahttext.
+        *("BAHTTEXT", "FORECAST.ETS", "FORECAST.ETS.CONFINT", "FORECAST.ETS.SEASONALITY", "FORECAST.ETS.STAT"),
+        # Only used inside `formulas`.
+        *("ARRAY", "ARRAYROW", "DUMMYFUNCTION", "SINGLE"),
+    }
+    assert not undocumented & {item.label for item in complete("", 1, 0)}
+
+
+def test_functions_that_need_a_missing_package(monkeypatch):
+    formula = CATALOGUE["GROUPBY"].example
+    assert "GROUPBY" in [item.label for item in complete("group", 1, 5)]
+
+    monkeypatch.setattr("xl_script.analysis.find_spec", lambda name: None)
+
+    assert "xlscriptpy[tables]" in problems(formula)[0][2]
+    assert complete("group", 1, 5) == []
