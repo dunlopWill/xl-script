@@ -36,7 +36,7 @@ docs = ["zensical", "mkdocstrings-python", "markdown-exec[ansi]"]
 [project.urls]
 bugs = "https://github.com/dunlopWill/xl-script/issues"
 changelog = "https://github.com/dunlopWill/xl-script/releases"
-documentation = "https://dunlopWill.github.io/xl-script/"
+documentation = "https://docs.xlscript.org/"
 homepage = "https://github.com/dunlopWill/xl-script"
 
 [project.scripts]
