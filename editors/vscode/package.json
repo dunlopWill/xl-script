@@ -1,41 +1,40 @@
 {
   "name": "xlscript",
   "displayName": "xl-script",
-  "description": "Colours, mistakes, suggestions and function help for .xlscript files",
   "version": "0.1.0",
-  "publisher": "dunlopwill",
+  "description": "Colours, mistakes, suggestions and function help for .xlscript files",
+  "categories": [
+    "Linters",
+    "Programming Languages"
+  ],
+  "keywords": [
+    "excel",
+    "formulas",
+    "spreadsheet",
+    "xlscript"
+  ],
+  "homepage": "https://docs.xlscript.org/",
+  "bugs": "https://github.com/dunlopWill/xl-script/issues",
   "license": "MIT",
-  "homepage": "https://dunlopWill.github.io/xl-script/",
   "repository": {
     "type": "git",
     "url": "https://github.com/dunlopWill/xl-script.git",
     "directory": "editors/vscode"
   },
-  "bugs": "https://github.com/dunlopWill/xl-script/issues",
-  "icon": "icons/logo.png",
-  "categories": [
-    "Programming Languages",
-    "Linters"
-  ],
-  "keywords": [
-    "xlscript",
-    "excel",
-    "formulas",
-    "spreadsheet"
-  ],
-  "engines": {
-    "vscode": "^1.91.0"
-  },
+  "publisher": "willdunlop",
   "main": "./dist/extension.js",
-  "capabilities": {
-    "untrustedWorkspaces": {
-      "supported": "limited",
-      "description": "The workspace can't choose which xl_script to run until you trust it.",
-      "restrictedConfigurations": [
-        "xlscript.path"
-      ]
-    },
-    "virtualWorkspaces": false
+  "scripts": {
+    "build": "node build.js",
+    "package": "vsce package --out xlscript.vsix",
+    "vscode:prepublish": "npm run build",
+    "test": "node test/run.js"
+  },
+  "dependencies": {
+    "vscode-languageclient": "12.0.0"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "4.1.1",
+    "esbuild": "0.28.2"
   },
   "contributes": {
     "languages": [
@@ -109,17 +108,18 @@
       }
     ]
   },
-  "scripts": {
-    "build": "node build.js",
-    "package": "vsce package --out xlscript.vsix",
-    "vscode:prepublish": "npm run build",
-    "test": "node test/run.js"
+  "icon": "icons/logo.png",
+  "engines": {
+    "vscode": "^1.91.0"
   },
-  "dependencies": {
-    "vscode-languageclient": "12.0.0"
-  },
-  "devDependencies": {
-    "@vscode/vsce": "4.1.1",
-    "esbuild": "0.28.2"
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "The workspace can't choose which xl_script to run until you trust it.",
+      "restrictedConfigurations": [
+        "xlscript.path"
+      ]
+    },
+    "virtualWorkspaces": false
   }
 }

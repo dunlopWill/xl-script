@@ -1,6 +1,6 @@
 # xl-script for VS Code
 
-Help with writing [xl-script](https://dunlopWill.github.io/xl-script/) files in VS Code. Open a `.xlscript` file to get:
+Help with writing [xl-script](https://docs.xlscript.org/) files in VS Code. Open a `.xlscript` file to get:
 
 - a play button that runs the script, or press Ctrl+F5
 - colours and a file icon
