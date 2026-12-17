@@ -1,46 +1,92 @@
-name: Azure Static Web Apps CI/CD
+name: Azure Static Web Apps
+
+# Builds the zensical docs site and deploys it to Azure Static Web Apps.
+# Pushes to main deploy to production; pull requests get a preview environment
+# that is torn down when the PR closes.
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
+    paths:
+      - "docs/**"
+      - "zensical.toml"
+      - "src/**" # API reference (mkdocstrings) and the "Try it" wheel
+      - "web/**" # "Try it" page bundle
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/azure-static-web-apps-delightful-grass-01871311e.yml"
   pull_request:
     types: [opened, synchronize, reopened, closed]
     branches:
       - main
+    paths:
+      - "docs/**"
+      - "zensical.toml"
+      - "src/**" # API reference (mkdocstrings) and the "Try it" wheel
+      - "web/**" # "Try it" page bundle
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/azure-static-web-apps-delightful-grass-01871311e.yml"
+
+permissions: {}
+
+concurrency:
+  group: azure-swa-${{ github.event.pull_request.number || github.ref }}
+  # Let in-flight production deployments finish; superseded PR previews can be cancelled.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  build_and_deploy_job:
-    if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.action != 'closed')
+  build_and_deploy:
+    name: Build and deploy
+    # Fork PRs have no access to the deployment token, so skip them.
+    if: >-
+      github.event_name != 'pull_request' ||
+      (github.event.action != 'closed' &&
+       github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
-    name: Build and Deploy Job
+    permissions:
+      contents: read
+      pull-requests: write # Lets the deploy action comment the preview URL on PRs
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
-          submodules: true
-          lfs: false
-      - name: Build And Deploy
-        id: builddeploy
-        uses: Azure/static-web-apps-deploy@v1
-        with:
-          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_DELIGHTFUL_GRASS_01871311E }}
-          repo_token: ${{ secrets.GITHUB_TOKEN }} # Used for Github integrations (i.e. PR comments)
-          action: "upload"
-          ###### Repository/Build Configurations - These values can be configured to match your app requirements. ######
-          # For more information regarding Static Web App workflow configurations, please visit: https://aka.ms/swaworkflowconfig
-          app_location: "/docs" # App source code path
-          api_location: "" # Api source code path - optional
-          output_location: "build" # Built app content directory - optional
-          ###### End of Repository/Build Configurations ######
+          persist-credentials: false
 
-  close_pull_request_job:
-    if: github.event_name == 'pull_request' && github.event.action == 'closed'
-    runs-on: ubuntu-latest
-    name: Close Pull Request Job
-    steps:
-      - name: Close Pull Request
-        id: closepullrequest
-        uses: Azure/static-web-apps-deploy@v1
+      - uses: astral-sh/setup-uv@eac588ad8def6316056a12d4907a9d4d84ff7a3b # v7.3.0
+
+      - name: Build "Try it" page
+        run: |
+          npm ci --prefix web
+          npm run build --prefix web
+
+      - name: Build docs
+        run: uv run --group docs zensical build --clean
+
+      - name: Deploy to Azure Static Web Apps
+        uses: Azure/static-web-apps-deploy@1a947af9992250f3bc2e68ad0754c0b0c11566c9 # v1
         with:
           azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_DELIGHTFUL_GRASS_01871311E }}
-          action: "close"
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          action: upload
+          # The site is already built above; upload it as-is instead of letting Oryx build.
+          app_location: site
+          skip_app_build: true
+          api_location: ""
+          output_location: ""
+
+  close_pull_request:
+    name: Close PR preview
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.action == 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Close PR preview environment
+        uses: Azure/static-web-apps-deploy@1a947af9992250f3bc2e68ad0754c0b0c11566c9 # v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_DELIGHTFUL_GRASS_01871311E }}
+          action: close

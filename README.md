@@ -15,7 +15,7 @@ A scripting language for busy professionals
 
 ## Documentation
 
-Documentation is built with [Zensical](https://zensical.org/) and deployed to GitHub Pages.
+Documentation is built with [Zensical](https://zensical.org/) and deployed to Azure Static Web Apps.
 
 * **Live site:** <https://dunlopWill.github.io/xl-script/>
 * **Preview locally:** `just docs-serve` (serves at <http://localhost:8000>)
