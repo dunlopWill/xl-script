@@ -100,11 +100,13 @@ Then open a `.xlscript` file. Press `K` on a function to see what it does. If no
 
 ### VS Code
 
-The extension isn't in the Marketplace yet, so build it from a copy of the [repository](https://github.com/dunlopWill/xl-script). This needs Node.js and [just](https://just.systems):
+Install the [xl-script extension](https://marketplace.visualstudio.com/items?itemName=WillDunlop.xlscript) from the Visual Studio Marketplace, or run this in a terminal:
 
 ```sh
-just vscode-install
+code --install-extension WillDunlop.xlscript
 ```
+
+You can also search for **xl-script** in the Extensions view in VS Code.
 
 Then open a `.xlscript` file. Press the play button at the top right, or Ctrl+F5, to save and run it. Point at a function to see what it does. If VS Code can't find `xl_script`, set `xlscript.path` in your settings to its full path.
 

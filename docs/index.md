@@ -38,7 +38,7 @@ xl_script --check buggy.xlscript
 
 ### IDE support
 
-There is an LSP for xl-script and a VS Code extension:
+There is an LSP for xl-script and a [VS Code extension](https://marketplace.visualstudio.com/items?itemName=WillDunlop.xlscript). See [Get help in your editor](usage.md#get-help-in-your-editor) to set them up:
 
 #### TODO VS Code extension example
 
