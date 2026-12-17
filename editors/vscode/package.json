@@ -1,7 +1,7 @@
 {
   "name": "xlscript",
   "displayName": "xl-script",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Colours, mistakes, suggestions and function help for .xlscript files",
   "categories": [
     "Linters",
