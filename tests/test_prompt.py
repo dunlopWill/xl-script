@@ -7,12 +7,13 @@ from prompt_toolkit.document import Document
 from prompt_toolkit.input import create_pipe_input
 from prompt_toolkit.output import DummyOutput
 
+from xl_script.analysis import Variable
 from xl_script.prompt import ScriptCompleter, argument_hint, create_prompt
 
 
 def completions(text, cursor=None, requested=False):
     event = CompleteEvent(text_inserted=not requested, completion_requested=requested)
-    return list(ScriptCompleter(lambda: ["Price"]).get_completions(Document(text, cursor), event))
+    return list(ScriptCompleter(lambda: [Variable("Price")]).get_completions(Document(text, cursor), event))
 
 
 def test_completes_variable_with_original_spelling():
@@ -50,3 +51,9 @@ def test_prompt_returns_typed_line():
         pipe.send_text("1 + 1\r")
 
         assert create_prompt(lambda: []).prompt() == "1 + 1"
+
+
+def test_argument_hint_for_a_function_the_user_defined():
+    hint = argument_hint(Document("double("), [Variable("double", ["x"], "LAMBDA(x, x * 2)")])
+
+    assert "".join(text for _, text in hint) == "double(x)  Defined as LAMBDA(x, x * 2)"

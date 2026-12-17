@@ -1,0 +1,10 @@
+**
+!package.json
+!README.md
+!LICENSE
+!language-configuration.json
+!xlscript.tmLanguage.json
+!dist/**
+!icons/light.svg
+!icons/dark.svg
+!icons/logo.png

@@ -12,7 +12,7 @@ from xl_script.analysis import CATALOGUE, HIGHLIGHT_KINDS, signature_text
 URI = "file:///script.xlscript"
 
 
-def with_server(text, use):
+def with_server(text, use, capabilities=None):
     """Open a script in a new server, then return the result of `use(client, published)`."""
 
     async def run():
@@ -24,7 +24,7 @@ def with_server(text, use):
             published.put_nowait(params)
 
         await client.start_io(sys.executable, "-m", "xl_script", "--lsp")
-        await client.initialize_async(types.InitializeParams(capabilities=types.ClientCapabilities()))
+        await client.initialize_async(types.InitializeParams(capabilities=capabilities or types.ClientCapabilities()))
         client.initialized(types.InitializedParams())
         client.text_document_did_open(types.DidOpenTextDocumentParams(types.TextDocumentItem(URI, "xlscript", 1, text)))
         result = await use(client, published)
@@ -100,6 +100,28 @@ def test_hover():
     assert function.range == types.Range(types.Position(1, 4), types.Position(1, 9))
     assert variable is None
     assert comment is None
+
+
+def test_help_for_functions_that_the_script_defines():
+    async def use(client, _):
+        return (
+            await client.text_document_signature_help_async(types.SignatureHelpParams(**at(1, 6))),
+            await client.text_document_hover_async(types.HoverParams(**at(1, 2))),
+        )
+
+    offsets = types.ClientSignatureParameterInformationOptions(label_offset_support=True)
+    information = types.ClientSignatureInformationOptions(parameter_information=offsets)
+    signature_help = types.SignatureHelpClientCapabilities(signature_information=information)
+    capabilities = types.ClientCapabilities(
+        text_document=types.TextDocumentClientCapabilities(signature_help=signature_help)
+    )
+    found, hover = with_server("sales = LAMBDA(s, t, s * t)\nsales(1, 2)", use, capabilities)
+
+    assert found.signatures[0].label == "sales(s, t)"
+    # The `s` inside the brackets, not the one at the start of `sales`.
+    assert [tuple(parameter.label) for parameter in found.signatures[0].parameters] == [(6, 7), (9, 10)]
+    assert "sales(s, t)" in hover.contents.value
+    assert "Example" not in hover.contents.value
 
 
 @pytest.mark.parametrize("name", CATALOGUE)

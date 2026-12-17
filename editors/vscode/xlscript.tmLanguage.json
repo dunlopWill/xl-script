@@ -1,0 +1,20 @@
+{
+  "name": "xl-script",
+  "scopeName": "source.xlscript",
+  "comment": "Colours a script until the language server starts, and the examples in hovers. Follows TOKEN in src/xl_script/analysis.py.",
+  "patterns": [
+    { "name": "comment.line.number-sign.xlscript", "match": "^\\s*#.*$" },
+    {
+      "name": "string.quoted.double.xlscript",
+      "begin": "\"",
+      "end": "\"(?!\")|$",
+      "patterns": [{ "name": "constant.character.escape.xlscript", "match": "\"\"" }]
+    },
+    { "name": "constant.language.error.xlscript", "match": "(?i)#(?:N/A|[A-Z0-9/]+[!?])" },
+    { "name": "constant.language.boolean.xlscript", "match": "(?i)\\b(?:TRUE|FALSE)\\b(?!\\.)" },
+    { "name": "entity.name.function.xlscript", "match": "[\\p{L}_][\\p{L}\\p{N}_.]*(?=\\s*\\()" },
+    { "name": "variable.other.xlscript", "match": "[\\p{L}_][\\p{L}\\p{N}_.]*" },
+    { "name": "constant.numeric.xlscript", "match": "\\d+\\.?\\d*|\\.\\d+" },
+    { "name": "keyword.operator.xlscript", "match": "[-+*/^&%=<>]" }
+  ]
+}

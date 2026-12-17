@@ -1,0 +1,125 @@
+{
+  "name": "xlscript",
+  "displayName": "xl-script",
+  "description": "Colours, mistakes, suggestions and function help for .xlscript files",
+  "version": "0.1.0",
+  "publisher": "dunlopwill",
+  "license": "MIT",
+  "homepage": "https://dunlopWill.github.io/xl-script/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dunlopWill/xl-script.git",
+    "directory": "editors/vscode"
+  },
+  "bugs": "https://github.com/dunlopWill/xl-script/issues",
+  "icon": "icons/logo.png",
+  "categories": [
+    "Programming Languages",
+    "Linters"
+  ],
+  "keywords": [
+    "xlscript",
+    "excel",
+    "formulas",
+    "spreadsheet"
+  ],
+  "engines": {
+    "vscode": "^1.91.0"
+  },
+  "main": "./dist/extension.js",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "The workspace can't choose which xl_script to run until you trust it.",
+      "restrictedConfigurations": [
+        "xlscript.path"
+      ]
+    },
+    "virtualWorkspaces": false
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "xlscript",
+        "aliases": [
+          "xl-script",
+          "xlscript"
+        ],
+        "extensions": [
+          ".xlscript"
+        ],
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./icons/light.svg",
+          "dark": "./icons/dark.svg"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "xlscript",
+        "scopeName": "source.xlscript",
+        "path": "./xlscript.tmLanguage.json"
+      }
+    ],
+    "configuration": {
+      "title": "xl-script",
+      "properties": {
+        "xlscript.path": {
+          "type": "string",
+          "default": "",
+          "scope": "machine-overridable",
+          "markdownDescription": "Full path to `xl_script`. Leave empty to look on your `PATH`, then in `~/.local/bin`, where uv installs it."
+        }
+      }
+    },
+    "configurationDefaults": {
+      "[xlscript]": {
+        "editor.semanticHighlighting.enabled": true
+      }
+    },
+    "commands": [
+      {
+        "command": "xlscript.run",
+        "title": "Run Script",
+        "category": "xl-script",
+        "icon": "$(play)",
+        "enablement": "editorLangId == xlscript"
+      },
+      {
+        "command": "xlscript.restart",
+        "title": "Restart Language Server",
+        "category": "xl-script"
+      }
+    ],
+    "menus": {
+      "editor/title/run": [
+        {
+          "command": "xlscript.run",
+          "when": "resourceLangId == xlscript",
+          "group": "navigation"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "xlscript.run",
+        "key": "ctrl+f5",
+        "when": "editorTextFocus && editorLangId == xlscript && !inDebugMode"
+      }
+    ]
+  },
+  "scripts": {
+    "build": "node build.js",
+    "package": "vsce package --out xlscript.vsix",
+    "vscode:prepublish": "npm run build",
+    "test": "node test/run.js"
+  },
+  "dependencies": {
+    "vscode-languageclient": "12.0.0"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "4.1.1",
+    "esbuild": "0.28.2"
+  }
+}

@@ -10,11 +10,11 @@ from prompt_toolkit.formatted_text import FormattedText
 from prompt_toolkit.key_binding import KeyBindings
 from prompt_toolkit.styles import Style
 
-from xl_script.analysis import Item, complete, signature_at, word_before
+from xl_script.analysis import Item, Variable, complete, signature_at, word_before
 
 
 class ScriptCompleter(Completer):
-    def __init__(self, get_variables: Callable[[], Iterable[str]]):
+    def __init__(self, get_variables: Callable[[], Iterable[Variable]]):
         self.get_variables = get_variables
 
     def get_completions(self, document, complete_event):
@@ -38,9 +38,9 @@ def _inserted_text(item: Item, next_char: str) -> str:
     return item.label + ("()" if item.signature.endswith("()") else "(")
 
 
-def argument_hint(document) -> list[tuple[str, str]]:
+def argument_hint(document, variables: Iterable[Variable] = ()) -> list[tuple[str, str]]:
     """Return the signature of the function being typed, with the current argument highlighted."""
-    found = signature_at(document.text, document.cursor_position_row + 1, document.cursor_position_col)
+    found = signature_at(document.text, document.cursor_position_row + 1, document.cursor_position_col, variables)
     if not found:
         return []
     hint = [("", f"{found.name}(")]
@@ -51,8 +51,8 @@ def argument_hint(document) -> list[tuple[str, str]]:
     return [*hint, ("", f")  {found.description}")]
 
 
-def create_prompt(get_variables: Callable[[], Iterable[str]]) -> PromptSession[str]:
-    """Create the REPL prompt. `get_variables` returns the names of the variables that are set."""
+def create_prompt(get_variables: Callable[[], Iterable[Variable]]) -> PromptSession[str]:
+    """Create the REPL prompt. `get_variables` returns the variables that are set."""
     keys = KeyBindings()
 
     @keys.add("enter", filter=completion_is_selected)
@@ -64,6 +64,6 @@ def create_prompt(get_variables: Callable[[], Iterable[str]]) -> PromptSession[s
         "> ",
         completer=ScriptCompleter(get_variables),
         key_bindings=keys,
-        bottom_toolbar=lambda: FormattedText(argument_hint(get_app().current_buffer.document)),
+        bottom_toolbar=lambda: FormattedText(argument_hint(get_app().current_buffer.document, get_variables())),
         style=Style.from_dict({"bottom-toolbar": "noreverse", "current-argument": "bold underline"}),
     )

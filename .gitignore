@@ -48,11 +48,15 @@ dmypy.json
 
 # Documentation build output
 site/
+.cache/
 
 # Built by web/build.js for the "Try it" page
 node_modules/
 docs/javascripts/
 docs/wheels/
+
+# Built by editors/vscode
+*.vsix
 
 # IDE files
 # .idea/

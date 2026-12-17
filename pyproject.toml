@@ -50,6 +50,11 @@ tables = [
     "pandas>=2.2,<4",
 ]
 
+[tool.hatch.build.targets.sdist]
+# A link to the skill in src/xl_script. If it's included, hatch leaves out the real one.
+exclude = ["/.agents"]
+skip-excluded-dirs = true
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/xl_script"]
 

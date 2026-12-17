@@ -98,6 +98,16 @@ vim.lsp.enable("xlscript")
 
 Then open a `.xlscript` file. Press `K` on a function to see what it does. If nothing happens, run `:checkhealth vim.lsp`.
 
+### VS Code
+
+The extension isn't in the Marketplace yet, so build it from a copy of the [repository](https://github.com/dunlopWill/xl-script). This needs Node.js and [just](https://just.systems):
+
+```sh
+just vscode-install
+```
+
+Then open a `.xlscript` file. Press the play button at the top right, or Ctrl+F5, to save and run it. Point at a function to see what it does. If VS Code can't find `xl_script`, set `xlscript.path` in your settings to its full path.
+
 ### Other editors
 
 Set up a language server for `.xlscript` files that runs `xl_script --lsp` and communicates over standard input and output.

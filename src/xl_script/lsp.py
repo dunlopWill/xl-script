@@ -3,18 +3,18 @@
 from importlib.metadata import version
 
 from lsprotocol import types
+from pygls.capabilities import get_capability
 from pygls.lsp.server import LanguageServer
 from pygls.workspace import TextDocument
 
 from xl_script.analysis import (
-    CATALOGUE,
     HIGHLIGHT_KINDS,
+    Signature,
     check,
     complete,
     function_at,
     highlight,
     signature_at,
-    signature_text,
     word_before,
 )
 
@@ -77,6 +77,22 @@ def completions(ls: LanguageServer, params: types.CompletionParams) -> list[type
     ]
 
 
+def _argument_labels(ls: LanguageServer, signature: Signature) -> list[str | tuple[int, int]]:
+    """Say where each argument is in the signature, if the editor allows it.
+
+    Otherwise editors look for the text, and would find the `s` of `sales(s)` in the wrong place.
+    """
+    option = "text_document.signature_help.signature_information.parameter_information.label_offset_support"
+    if not get_capability(ls.client_capabilities, option):
+        return list(signature.args)
+    labels = []
+    start = len(signature.name) + 1
+    for arg in signature.args:
+        labels.append((start, start + len(arg)))
+        start += len(arg) + len(", ")
+    return labels
+
+
 @server.feature(types.TEXT_DOCUMENT_SIGNATURE_HELP, types.SignatureHelpOptions(trigger_characters=["(", ","]))
 def signature_help(ls: LanguageServer, params: types.SignatureHelpParams) -> types.SignatureHelp | None:
     document = ls.workspace.get_text_document(params.text_document.uri)
@@ -86,9 +102,9 @@ def signature_help(ls: LanguageServer, params: types.SignatureHelpParams) -> typ
     # An index past the end means no argument is highlighted.
     active = len(found.args) if found.active is None else found.active
     signature = types.SignatureInformation(
-        label=signature_text(found.name),
+        label=found.label,
         documentation=found.description,
-        parameters=[types.ParameterInformation(label=arg) for arg in found.args],
+        parameters=[types.ParameterInformation(label=label) for label in _argument_labels(ls, found)],
         # Set here as well because it is sent as null otherwise, which noice.nvim can't handle.
         active_parameter=active,
     )
@@ -99,15 +115,15 @@ def signature_help(ls: LanguageServer, params: types.SignatureHelpParams) -> typ
 def hover(ls: LanguageServer, params: types.HoverParams) -> types.Hover | None:
     document = ls.workspace.get_text_document(params.text_document.uri)
     line, col = _position(document, params.position)
-    token = function_at(document.source, line, col)
-    if not token:
+    found = function_at(document.source, line, col)
+    if not found:
         return None
-    name = token.text.upper()
-    entry = CATALOGUE[name]
-    text = f"```xlscript\n{signature_text(name)}\n```\n\n{entry.doc}\n\nExample: `{entry.example}`"
+    text = f"```xlscript\n{found.signature}\n```\n\n{found.description}"
+    if found.example:
+        text += f"\n\nExample: `{found.example}`"
     return types.Hover(
         contents=types.MarkupContent(types.MarkupKind.Markdown, text),
-        range=_range(document, line, token.start, token.end),
+        range=_range(document, line, found.start, found.end),
     )
 
 

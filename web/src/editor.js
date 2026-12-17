@@ -1,4 +1,4 @@
-// Script editor: CodeMirror, with colours, mistakes and help from xl_script.analysis.
+// Script editor and REPL input: CodeMirror, with colours, mistakes and help from xl_script.analysis.
 import {
   acceptCompletion,
   autocompletion,
@@ -133,11 +133,20 @@ const functionHelp = hoverTooltip(({ state }, pos) => {
       "xl-help",
       element("code", "", found.signature),
       element("div", "", found.description),
-      element("div", "", "Example: ", element("code", "", found.example)),
+      // Functions that the script defines have no example.
+      ...(found.example ? [element("div", "", "Example: ", element("code", "", found.example))] : []),
     ),
   });
   return { pos: from, end: to, create };
 });
+
+// Colours, suggestions and help, for both the script editor and the REPL.
+const languageHelp = [
+  colourField,
+  argumentHintField,
+  functionHelp,
+  autocompletion({ override: [completions], selectOnOpen: false }),
+];
 
 /** Replace a textarea with an editor. `run` is called when the user presses Ctrl+Enter. */
 export function createEditor(textarea, run) {
@@ -162,11 +171,8 @@ export function createEditor(textarea, run) {
         EditorView.lineWrapping,
         EditorView.contentAttributes.of({ "aria-labelledby": textarea.labels[0].id }),
         analysisField,
-        colourField,
-        argumentHintField,
-        functionHelp,
+        languageHelp,
         linter(mistakes, { delay: 400 }),
-        autocompletion({ override: [completions], selectOnOpen: false }),
       ],
     }),
   });
@@ -180,4 +186,59 @@ export function createEditor(textarea, run) {
       forceLinting(view);
     },
   };
+}
+
+/**
+ * Replace the REPL's input with an editor. `run` is called with each line when the user presses Enter.
+ *
+ * Pasting can add several lines, which run one after another, as they do in a terminal.
+ */
+export function createReplInput(input, analysis, run) {
+  const entered = [];
+  let position = 0;
+
+  function setText(view, text) {
+    view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: text }, selection: { anchor: text.length } });
+  }
+
+  function submit(view) {
+    const lines = view.state.doc.toString().split("\n").map((line) => line.trim()).filter(Boolean);
+    entered.push(...lines);
+    position = entered.length;
+    setText(view, "");
+    lines.forEach(run);
+    return true;
+  }
+
+  function showEntered(offset) {
+    return (view) => {
+      position = Math.min(Math.max(position + offset, 0), entered.length);
+      setText(view, entered[position] ?? "");
+      return true;
+    };
+  }
+
+  const view = new EditorView({
+    state: EditorState.create({
+      extensions: [
+        // While suggestions are open, autocompletion handles the arrow keys, and Enter if one is selected.
+        keymap.of([
+          { key: "Enter", run: submit, shift: submit },
+          { key: "Mod-Enter", run: submit },
+          { key: "ArrowUp", run: showEntered(-1) },
+          { key: "ArrowDown", run: showEntered(1) },
+          { key: "Tab", run: tabCompletes },
+          ...defaultKeymap,
+          ...historyKeymap,
+        ]),
+        history(),
+        EditorView.lineWrapping,
+        EditorView.contentAttributes.of({ "aria-label": input.getAttribute("aria-label") }),
+        analysisField.init(() => analysis),
+        languageHelp,
+      ],
+    }),
+  });
+  input.labels[0].addEventListener("click", () => view.focus());
+  input.replaceWith(view.dom);
 }

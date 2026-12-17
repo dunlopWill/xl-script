@@ -4,36 +4,36 @@ import sys
 from pathlib import Path
 from typing import Annotated
 
-import formulas
 import typer
 from rich.console import Console
 
 from xl_script import fixes
-from xl_script.analysis import check, split_assignment
+from xl_script.analysis import Variable, check, define, split_assignment
+from xl_script.parser import parse
 
 fixes.apply()
 
 names = {}
-spellings = {}  # How each name was typed, because `names` is in uppercase.
+variables = {}  # How each name was typed, and the arguments it takes if it's a function.
 
 
 def run_line(line):
     name, expr = split_assignment(line)
-    f = formulas.Parser().ast("=" + expr.strip())[1].compile()
+    f = parse(expr)[1].compile()
     result = f(*[names[n] for n in f.inputs])
     if name:
         names[name.upper()] = result
-        spellings[name.upper()] = name
+        variables[name.upper()] = define(name, expr, variables)
     else:
         print(result)
 
 
-def variable_names():
-    return [spellings.get(name, name) for name in names]
+def defined_variables():
+    return [variables.get(name, Variable(name)) for name in names]
 
 
 def find_mistakes(path, text):
-    return [f"{path}:{found.line}:{found.start + 1}: {found.message}" for found in check(text, variable_names())]
+    return [f"{path}:{found.line}:{found.start + 1}: {found.message}" for found in check(text, defined_variables())]
 
 
 def run_file(path):
@@ -63,7 +63,7 @@ def run_repl_line(line):
     line = line.strip()
     if not line or line.startswith("#"):
         return
-    if mistakes := check(line, variable_names()):
+    if mistakes := check(line, defined_variables()):
         for found in mistakes:
             print("Error:", found.message)
         return
@@ -80,7 +80,7 @@ def line_reader():
     # Imported here because running a script doesn't need it.
     from xl_script.prompt import create_prompt
 
-    return create_prompt(variable_names).prompt
+    return create_prompt(defined_variables).prompt
 
 
 def repl():
