@@ -1,6 +1,6 @@
-# xl-script for VS Code
+# xlscript for VS Code
 
-Help with writing [xl-script](https://docs.xlscript.org/) files in VS Code. Open a `.xlscript` file to get:
+Help with writing [xlscript](https://docs.xlscript.org/) files in VS Code. Open a `.xlscript` file to get:
 
 - a play button that runs the script, or press Ctrl+F5
 - colours and a file icon
@@ -10,16 +10,16 @@ Help with writing [xl-script](https://docs.xlscript.org/) files in VS Code. Open
 
 ## Set up
 
-The extension needs `xl_script` with the `lsp` extra:
+The extension needs `xlscript` with the `lsp` extra:
 
 ```sh
 uv tool install 'xlscriptpy[lsp]'
 ```
 
-Then run **xl-script: Restart Language Server** from the Command Palette.
+Then run **xlscript: Restart Language Server** from the Command Palette.
 
 ## If it doesn't work
 
-- **`xl_script` isn't found:** set `xlscript.path` to its full path. To see the path, run `which xl_script` in a terminal, or `where xl_script` on Windows.
+- **`xlscript` isn't found:** set `xlscript.path` to its full path. To see the path, run `which xlscript` in a terminal, or `where xlscript` on Windows.
 - **The icon is missing:** some file icon themes don't show icons from other extensions. The default theme, Seti, does.
-- **Anything else:** look in the **Output** panel and choose **xl-script** from the list.
+- **Anything else:** look in the **Output** panel and choose **xlscript** from the list.

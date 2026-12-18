@@ -10,7 +10,7 @@ from prompt_toolkit.formatted_text import FormattedText
 from prompt_toolkit.key_binding import KeyBindings
 from prompt_toolkit.styles import Style
 
-from xl_script.analysis import Item, Variable, complete, signature_at, word_before
+from xlscript.analysis import Item, Variable, complete, signature_at, word_before
 
 
 class ScriptCompleter(Completer):

@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from xl_script import cli
+from xlscript import cli
 
 
 @pytest.fixture

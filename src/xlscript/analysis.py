@@ -14,7 +14,7 @@ from importlib.util import find_spec
 
 import formulas
 
-from xl_script.parser import parse
+from xlscript.parser import parse
 
 
 @dataclass(frozen=True)
@@ -105,7 +105,7 @@ class Function:
 
 CATALOGUE = {
     name: Function(**entry)
-    for name, entry in json.loads(files("xl_script").joinpath("functions.json").read_text(encoding="utf-8")).items()
+    for name, entry in json.loads(files("xlscript").joinpath("functions.json").read_text(encoding="utf-8")).items()
 }
 
 # `formulas` has code that Python warns about the first time it is loaded, which get_functions() does below.

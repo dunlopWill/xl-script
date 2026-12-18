@@ -5,7 +5,7 @@ In this tutorial you'll write a one-line script, then build up to a month-end sa
 There are two ways to follow along:
 
 - **In your browser:** open [Try it](try-it.md#run-a-script), replace the example with each script below, and press **Run**.
-- **On your computer:** [install xl-script](installation.md) first. Step 1 shows you how to save and run a file.
+- **On your computer:** [install xlscript](installation.md) first. Step 1 shows you how to save and run a file.
 
 Type the scripts out rather than pasting them if you can. Making small mistakes, and fixing them, is a good way to learn.
 
@@ -36,7 +36,7 @@ By tradition, the first program you write in any language says hello.
 Then type this command and press Enter:
 
 ```sh
-xl_script hello.xlscript
+xlscript hello.xlscript
 ```
 
 ```text title="Output"
@@ -49,7 +49,7 @@ You've written and run a program. In a spreadsheet you'd have typed `="Hello, wo
 
 A script can have as many lines as you like. It runs them from top to bottom, and shows the result of each one.
 
-Save this as `sums.xlscript` and run it with `xl_script sums.xlscript`:
+Save this as `sums.xlscript` and run it with `xlscript sums.xlscript`:
 
 ```text title="sums.xlscript"
 # A few sums to try
@@ -64,7 +64,7 @@ ROUND(100 / 3, 2)
 33.33
 ```
 
-- Lines starting with `#` are **comments**. They're notes for people, and xl-script ignores them. A comment needs its own line.
+- Lines starting with `#` are **comments**. They're notes for people, and xlscript ignores them. A comment needs its own line.
 - Blank lines are ignored too, so use them to space things out.
 - Some whole numbers are shown with `.0` at the end. `1020.0` is the same as `1020`, and step 4 shows how to tidy it up.
 
@@ -126,7 +126,7 @@ Invoice for Acme Ltd
 Amount due: 1,020.00
 ```
 
-Text always goes inside double quotes. Without them, xl-script thinks `Acme` is the name of a variable.
+Text always goes inside double quotes. Without them, xlscript thinks `Acme` is the name of a variable.
 
 ## 5. Make decisions
 
@@ -290,7 +290,7 @@ The script has three parts: the values that change, the calculations, and the re
 If you're using a terminal, you can save the report to a file instead of showing it on screen:
 
 ```sh
-xl_script report.xlscript > report.txt
+xlscript report.xlscript > report.txt
 ```
 
 ## 9. Fix mistakes
@@ -312,7 +312,7 @@ oops.xlscript:5:1: `ROUND(number, num_digits)` needs 2 arguments, but got 1
 
 Each message starts with the file name, the line number, and how far along the line the problem is. So the first mistake is on line 4, at character 1.
 
-xl-script checks the whole script before it runs any of it, so you can fix everything in one go. These are some common messages:
+xlscript checks the whole script before it runs any of it, so you can fix everything in one go. These are some common messages:
 
 | Message | What to do |
 | --- | --- |

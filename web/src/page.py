@@ -3,8 +3,8 @@
 import json
 from dataclasses import asdict
 
-from xl_script import analysis
-from xl_script.cli import defined_variables, names, run_file, run_repl_line, variables
+from xlscript import analysis
+from xlscript.cli import defined_variables, names, run_file, run_repl_line, variables
 
 __all__ = [
     "check",

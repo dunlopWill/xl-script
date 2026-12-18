@@ -1,4 +1,4 @@
-// Starts the language server, `xl_script --lsp`, which gives help with writing scripts, and runs scripts.
+// Starts the language server, `xlscript --lsp`, which gives help with writing scripts, and runs scripts.
 import { execFile } from "node:child_process";
 import { accessSync, constants, statSync } from "node:fs";
 import { homedir } from "node:os";
@@ -33,11 +33,11 @@ function isProgram(path) {
   }
 }
 
-/** Return the full path to `xl_script`, or undefined if it isn't installed. */
+/** Return the full path to `xlscript`, or undefined if it isn't installed. */
 function findServer() {
   const chosen = workspace.getConfiguration("xlscript").get("path").trim();
   if (chosen) return isProgram(chosen) ? chosen : undefined;
-  const name = process.platform === "win32" ? "xl_script.exe" : "xl_script";
+  const name = process.platform === "win32" ? "xlscript.exe" : "xlscript";
   // An editor opened from the desktop may not have the same PATH as a terminal, so also look where uv installs it.
   const folders = [...(process.env.PATH ?? "").split(delimiter), join(homedir(), ".local", "bin")];
   // Skip relative folders, because they could find a program inside the workspace.
@@ -48,7 +48,7 @@ async function explainMissing() {
   const chosen = workspace.getConfiguration("xlscript").get("path").trim();
   const message = chosen
     ? `There's no program at ${chosen}. Check the xlscript.path setting.`
-    : `xl_script isn't installed, so you can't run scripts or get help with them. Install it with: ${INSTALL}`;
+    : `xlscript isn't installed, so you can't run scripts or get help with them. Install it with: ${INSTALL}`;
   const buttons = chosen ? ["Open Settings"] : ["Copy Command", "Open Settings"];
   const answer = await window.showErrorMessage(message, ...buttons);
   if (answer === "Copy Command") await env.clipboard.writeText(INSTALL);
@@ -87,14 +87,14 @@ async function start() {
     output.error(`${command} --lsp: ${problem}`);
     // The last line of a Python error is the useful one.
     const summary = problem.split("\n").at(-1);
-    void window.showErrorMessage(`The xl-script language server didn't start. ${summary}`, "Show Output").then((answer) => {
+    void window.showErrorMessage(`The xlscript language server didn't start. ${summary}`, "Show Output").then((answer) => {
       if (answer) output.show();
     });
     return;
   }
   client = new LanguageClient(
     "xlscript",
-    "xl-script",
+    "xlscript",
     { command, args: ["--lsp"] },
     { documentSelector: [{ language: "xlscript" }], outputChannel: output },
   );
@@ -113,7 +113,7 @@ function restart() {
  * Such a task has no process ID, unlike one that was stopped by closing the terminal.
  */
 function retryUnstarted() {
-  const isOurs = (event) => event.execution.task.source === "xl-script";
+  const isOurs = (event) => event.execution.task.source === "xlscript";
   return [
     tasks.onDidStartTaskProcess((event) => {
       if (isOurs(event) && event.processId !== undefined) unstarted = undefined;
@@ -142,14 +142,14 @@ async function run(uri = window.activeTextEditor?.document.uri) {
   // A task passes the file name as it is, so spaces and quotes work in any shell.
   const execution = new ProcessExecution(command, [saved.fsPath], { cwd: dirname(saved.fsPath) });
   const folder = workspace.getWorkspaceFolder(saved) ?? TaskScope.Workspace;
-  const task = new Task({ type: "xlscript" }, folder, "Run Script", "xl-script", execution, []);
+  const task = new Task({ type: "xlscript" }, folder, "Run Script", "xlscript", execution, []);
   task.presentationOptions = { reveal: TaskRevealKind.Always, panel: TaskPanelKind.Dedicated, clear: true, echo: false };
   unstarted = task;
   return tasks.executeTask(task);
 }
 
 export async function activate(context) {
-  output = window.createOutputChannel("xl-script", { log: true });
+  output = window.createOutputChannel("xlscript", { log: true });
   context.subscriptions.push(
     output,
     ...retryUnstarted(),

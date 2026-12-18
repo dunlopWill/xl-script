@@ -5,9 +5,9 @@ import subprocess
 import sys
 from importlib.resources import files
 
-from xl_script.cli import names, run_file
+from xlscript.cli import names, run_file
 
-SKILL = files("xl_script").joinpath(".agents/skills/xlscript")
+SKILL = files("xlscript").joinpath(".agents/skills/xlscript")
 
 
 def test_example_gives_the_output_shown(tmp_path, capsys):

@@ -1,4 +1,4 @@
-"""Console script for xl_script."""
+"""Console script for xlscript."""
 
 import sys
 from pathlib import Path
@@ -7,9 +7,9 @@ from typing import Annotated
 import typer
 from rich.console import Console
 
-from xl_script import fixes
-from xl_script.analysis import Variable, check, define, split_assignment
-from xl_script.parser import parse
+from xlscript import fixes
+from xlscript.analysis import Variable, check, define, split_assignment
+from xlscript.parser import parse
 
 fixes.apply()
 
@@ -78,7 +78,7 @@ def line_reader():
     if not (sys.stdin.isatty() and sys.stdout.isatty()):
         return lambda: input("> ")
     # Imported here because running a script doesn't need it.
-    from xl_script.prompt import create_prompt
+    from xlscript.prompt import create_prompt
 
     return create_prompt(defined_variables).prompt
 
@@ -93,7 +93,7 @@ def repl():
 
 def run_language_server():
     try:
-        from xl_script.lsp import server
+        from xlscript.lsp import server
     except ModuleNotFoundError as e:
         if e.name not in ("lsprotocol", "pygls"):
             raise
@@ -116,7 +116,7 @@ def main(
     ] = False,
     lsp: Annotated[bool, typer.Option("--lsp", help="Start the language server. Editors run this for you.")] = False,
 ) -> None:
-    """Run an xl-script file, or start the REPL."""
+    """Run an xlscript file, or start the REPL."""
     if lsp:
         run_language_server()
         return

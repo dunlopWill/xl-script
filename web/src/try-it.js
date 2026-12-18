@@ -1,17 +1,17 @@
-// "Try it" page: runs xl-script in Pyodide, as an editable script and a REPL.
+// "Try it" page: runs xlscript in Pyodide, as an editable script and a REPL.
 import { createEditor, createReplInput } from "./editor.js";
 import pageSource from "./page.py";
 
 const PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.mjs";
 const WHEEL_URL = new URL(`../wheels/${WHEEL}`, document.currentScript.src);
 
-const scriptRun = document.getElementById("xl-script-run");
-const scriptOutput = document.getElementById("xl-script-output");
+const scriptRun = document.getElementById("xlscript-run");
+const scriptOutput = document.getElementById("xlscript-output");
 
 const replInput = document.getElementById("xl-repl-input");
 const replOutput = document.getElementById("xl-repl-output");
 
-const editor = createEditor(document.getElementById("xl-script-input"), () => scriptRun.click());
+const editor = createEditor(document.getElementById("xlscript-input"), () => scriptRun.click());
 
 function print(output, text) {
   output.textContent += `${text}\n`;
@@ -76,7 +76,7 @@ async function start() {
 
 start().catch((error) => {
   console.error(error);
-  const message = "Could not load xl-script. Check your connection and reload the page.\n";
+  const message = "Could not load xlscript. Check your connection and reload the page.\n";
   scriptOutput.textContent = message;
   replOutput.textContent = message;
 });

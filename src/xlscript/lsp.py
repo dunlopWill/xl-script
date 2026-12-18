@@ -1,4 +1,4 @@
-"""Language server, which gives editors the same help as the REPL. Start it with `xl_script --lsp`."""
+"""Language server, which gives editors the same help as the REPL. Start it with `xlscript --lsp`."""
 
 from importlib.metadata import version
 
@@ -7,7 +7,7 @@ from pygls.capabilities import get_capability
 from pygls.lsp.server import LanguageServer
 from pygls.workspace import TextDocument
 
-from xl_script.analysis import (
+from xlscript.analysis import (
     HIGHLIGHT_KINDS,
     Signature,
     check,
@@ -18,7 +18,7 @@ from xl_script.analysis import (
     word_before,
 )
 
-server = LanguageServer("xl-script", version("xlscriptpy"))
+server = LanguageServer("xlscript", version("xlscriptpy"))
 
 
 def _position(document: TextDocument, position: types.Position) -> tuple[int, int]:
@@ -43,7 +43,7 @@ def publish_mistakes(ls: LanguageServer, params: types.DidOpenTextDocumentParams
             range=_range(document, found.line, found.start, found.end),
             message=found.message,
             severity=types.DiagnosticSeverity.Error,
-            source="xl-script",
+            source="xlscript",
         )
         for found in check(document.source)
     ]

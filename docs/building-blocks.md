@@ -1,6 +1,6 @@
 # Building blocks
 
-xl-script is a small language. Everything in it is made from a few kinds of value and a few ways to use them. This page describes each one, so you know what you have to work with.
+xlscript is a small language. Everything in it is made from a few kinds of value and a few ways to use them. This page describes each one, so you know what you have to work with.
 
 If you haven't written a script before, start with the [tutorial](tutorial.md) and come back here when you want the full picture.
 
@@ -98,7 +98,7 @@ True
 Large job
 ```
 
-xl-script shows them as `True` and `False`.
+xlscript shows them as `True` and `False`.
 
 ### Errors
 
@@ -120,7 +120,7 @@ No sales yet
 
 An error value doesn't stop the script, and you won't see it until you show the result.
 
-These are different from mistakes such as a misspelled name, which xl-script [finds before it runs your script](usage.md#check-a-script-for-mistakes).
+These are different from mistakes such as a misspelled name, which xlscript [finds before it runs your script](usage.md#check-a-script-for-mistakes).
 
 ### Lists and tables
 
@@ -260,7 +260,7 @@ ROUND(AVERAGE(sales), 2)
 1193.33
 ```
 
-Functions do most of the work in xl-script. Even making a decision is a function, `IF`. They're all available straight away, with nothing to import. See [the full list](functions.md).
+Functions do most of the work in xlscript. Even making a decision is a function, `IF`. They're all available straight away, with nothing to import. See [the full list](functions.md).
 
 ### Write your own function
 

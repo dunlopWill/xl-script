@@ -1,9 +1,9 @@
 ---
 name: xlscript
-description: Write, edit, check and run xl-script (.xlscript) files, a scripting language made of spreadsheet formulas. Use when working with a .xlscript file, or when asked to turn a spreadsheet calculation into a script.
+description: Write, edit, check and run xlscript (.xlscript) files, a scripting language made of spreadsheet formulas. Use when working with a .xlscript file, or when asked to turn a spreadsheet calculation into a script.
 ---
 
-# xl-script
+# xlscript
 
 Each line of a `.xlscript` file is one Excel-style formula. `name = formula` stores a value; any other line prints its result.
 
@@ -11,27 +11,27 @@ Each line of a `.xlscript` file is one Excel-style formula. `name = formula` sto
 
 Use the first that applies, and run every command below the same way:
 
-- **In the xl-script repo, or a uv project that depends on `xlscriptpy`:** `uv run xl_script`, since a global `xl_script` may be a different version.
-- **Installed:** `xl_script`
-- **Otherwise:** `uvx --from 'xlscriptpy[lsp]' xl_script`
+- **In the xlscript repo, or a uv project that depends on `xlscriptpy`:** `uv run xlscript`, since a global `xlscript` may be a different version.
+- **Installed:** `xlscript`
+- **Otherwise:** `uvx --from 'xlscriptpy[lsp]' xlscript`
 
-Always pass a file: without one, `xl_script` starts a REPL and waits for input.
+Always pass a file: without one, `xlscript` starts a REPL and waits for input.
 
-`scripts/lookup.py`, in this skill's folder, asks the language server (`xl_script --lsp`) which functions exist. It uses the `xl_script` on the PATH:
+`scripts/lookup.py`, in this skill's folder, asks the language server (`xlscript --lsp`) which functions exist. It uses the `xlscript` on the PATH:
 
 ```sh
 uv run <skill folder>/scripts/lookup.py XLOOKUP TEXTJOIN    # arguments, description and example
 uv run <skill folder>/scripts/lookup.py "working days"      # search names and descriptions
 ```
 
-If `xl_script` isn't installed, or lacks the `lsp` extra, use `uv run --no-project --with 'xlscriptpy[lsp]' <skill folder>/scripts/lookup.py ...`.
+If `xlscript` isn't installed, or lacks the `lsp` extra, use `uv run --no-project --with 'xlscriptpy[lsp]' <skill folder>/scripts/lookup.py ...`.
 
 ## Steps
 
 1. **Look up the functions** you plan to use. Many Excel functions are missing (`SEQUENCE`, `OFFSET` and `INDIRECT`, for example). Done when the lookup has shown every function you'll call.
 2. **Write the script** in three parts: inputs, calculations, then output. Name each intermediate step.
-3. **Check it** with `xl_script --check file.xlscript`, which reports every mistake as `file:line:column: message` without running anything. If your editor tools are connected to the language server, its diagnostics are the same check. Done when it prints `No mistakes found`.
-4. **Run it** with `xl_script file.xlscript` and read every line of the output. **The exit code is 0 even when a result is `#N/A`, `#VALUE!` or `#DIV/0!`**, and an error stored in a variable prints nothing. Done when no unintended error value appears and you have confirmed the key figures independently. To trace a wrong result, put variable names on their own lines in a temporary copy.
+3. **Check it** with `xlscript --check file.xlscript`, which reports every mistake as `file:line:column: message` without running anything. If your editor tools are connected to the language server, its diagnostics are the same check. Done when it prints `No mistakes found`.
+4. **Run it** with `xlscript file.xlscript` and read every line of the output. **The exit code is 0 even when a result is `#N/A`, `#VALUE!` or `#DIV/0!`**, and an error stored in a variable prints nothing. Done when no unintended error value appears and you have confirmed the key figures independently. To trace a wrong result, put variable names on their own lines in a temporary copy.
 
 ## Example
 

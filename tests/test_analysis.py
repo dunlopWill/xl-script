@@ -1,11 +1,11 @@
-"""Tests for `xl_script.analysis`."""
+"""Tests for `xlscript.analysis`."""
 
 import logging
 
 import pytest
 
-from xl_script import cli
-from xl_script.analysis import (
+from xlscript import cli
+from xlscript.analysis import (
     CATALOGUE,
     KNOWN_FUNCTIONS,
     Variable,
@@ -362,7 +362,7 @@ def test_functions_that_need_a_missing_package(monkeypatch):
     formula = CATALOGUE["GROUPBY"].example
     assert "GROUPBY" in [item.label for item in complete("group", 1, 5)]
 
-    monkeypatch.setattr("xl_script.analysis.find_spec", lambda name: None)
+    monkeypatch.setattr("xlscript.analysis.find_spec", lambda name: None)
 
     assert "xlscriptpy[tables]" in problems(formula)[0][2]
     assert complete("group", 1, 5) == []

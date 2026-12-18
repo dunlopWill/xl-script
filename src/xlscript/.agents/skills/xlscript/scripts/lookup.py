@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Look up xl-script functions by asking its language server, `xl_script --lsp`.
+"""Look up xlscript functions by asking its language server, `xlscript --lsp`.
 
-Needs `xl_script` on the PATH, installed with the `lsp` extra.
+Needs `xlscript` on the PATH, installed with the `lsp` extra.
 """
 
 import argparse
@@ -18,9 +18,9 @@ class Server:
     """A connection to the language server."""
 
     def __init__(self):
-        command = shutil.which("xl_script")
+        command = shutil.which("xlscript")
         if not command:
-            sys.exit("`xl_script` isn't on the PATH. Install it with: uv tool install 'xlscriptpy[lsp]'")
+            sys.exit("`xlscript` isn't on the PATH. Install it with: uv tool install 'xlscriptpy[lsp]'")
         self.process = subprocess.Popen(
             [command, "--lsp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE
         )
@@ -68,7 +68,7 @@ class Server:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Look up xl-script functions.")
+    parser = argparse.ArgumentParser(description="Look up xlscript functions.")
     parser.add_argument("words", nargs="+", help="Function names, or words to find in names and descriptions.")
     words = [word.lower() for word in parser.parse_args().words]
 

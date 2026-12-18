@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "xlscriptpy"
-version = "0.2.0"
+version = "0.3.0"
 description = "A scripting language for busy professionals"
 readme = "README.md"
 authors = [{ name = "Will Dunlop", email = "willdunlop.ai@gmail.com" }]
@@ -34,13 +34,13 @@ typecheck = ["ty", "pygls>=3.0.0"]
 docs = ["zensical", "mkdocstrings-python", "markdown-exec[ansi]"]
 
 [project.urls]
-bugs = "https://github.com/dunlopWill/xl-script/issues"
-changelog = "https://github.com/dunlopWill/xl-script/releases"
+bugs = "https://github.com/dunlopWill/xlscript/issues"
+changelog = "https://github.com/dunlopWill/xlscript/releases"
 documentation = "https://docs.xlscript.org/"
-homepage = "https://github.com/dunlopWill/xl-script"
+homepage = "https://github.com/dunlopWill/xlscript"
 
 [project.scripts]
-xl_script = "xl_script.cli:app"
+xlscript = "xlscript.cli:app"
 
 [project.optional-dependencies]
 lsp = [
@@ -51,12 +51,12 @@ tables = [
 ]
 
 [tool.hatch.build.targets.sdist]
-# A link to the skill in src/xl_script. If it's included, hatch leaves out the real one.
+# A link to the skill in src/xlscript. If it's included, hatch leaves out the real one.
 exclude = ["/.agents"]
 skip-excluded-dirs = true
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/xl_script"]
+packages = ["src/xlscript"]
 
 [tool.ty]
 # All rules are enabled as "error" by default; no need to specify unless overriding.

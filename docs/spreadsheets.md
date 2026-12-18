@@ -1,10 +1,10 @@
 # Coming from spreadsheets
 
-Most of what you know about formulas in Excel or LibreOffice Calc works in xl-script. This page covers what's different. If you're new here, start with the [tutorial](tutorial.md).
+Most of what you know about formulas in Excel or LibreOffice Calc works in xlscript. This page covers what's different. If you're new here, start with the [tutorial](tutorial.md).
 
 ## At a glance
 
-| In a spreadsheet | In xl-script |
+| In a spreadsheet | In xlscript |
 | --- | --- |
 | `=ROUND(2.345, 2)` | `ROUND(2.345, 2)` |
 | Type `85` in cell `B2` | `rate = 85` |
@@ -19,13 +19,13 @@ Most of what you know about formulas in Excel or LibreOffice Calc works in xl-sc
 
 ## What's different
 
-**There are no cells.** Use variables and lists instead of references like `A1` or `B2:B5`. xl-script can't read values from a spreadsheet file, so type or paste them into the script.
+**There are no cells.** Use variables and lists instead of references like `A1` or `B2:B5`. xlscript can't read values from a spreadsheet file, so type or paste them into the script.
 
 **Formulas don't start with `=`.** In a script, `=` after a name stores a value, as in `rate = 85`. Inside a formula it still compares two values, as in `IF(rate = 85, "Yes", "No")`.
 
 **Order matters.** A script runs once, from top to bottom. Define a variable before you use it. If you change it later on, earlier results stay the same.
 
-**Use commas between arguments, and a point for decimals.** Depending on your language settings, your spreadsheet may use `=ROUND(2,345; 2)`. In xl-script, always write `ROUND(2.345, 2)`. Semicolons are only for separating rows in curly brackets.
+**Use commas between arguments, and a point for decimals.** Depending on your language settings, your spreadsheet may use `=ROUND(2,345; 2)`. In xlscript, always write `ROUND(2.345, 2)`. Semicolons are only for separating rows in curly brackets.
 
 **Each formula goes on one line.** If a formula gets too long, split it into steps and give each one a name.
 
@@ -81,6 +81,6 @@ See [Write your own function](building-blocks.md#write-your-own-function) for mo
 
 ## Finding functions
 
-Most common Excel functions are included, but not all of them. If one is missing, xl-script tells you when you run the script and may suggest a similar name.
+Most common Excel functions are included, but not all of them. If one is missing, xlscript tells you when you run the script and may suggest a similar name.
 
 See [all the functions](functions.md), with an example of each. You can also start typing a name in the [browser](try-it.md) or the [REPL](usage.md#use-the-repl). Both suggest functions that match, and show which arguments they need.
