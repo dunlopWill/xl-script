@@ -4,7 +4,7 @@ site_url = "https://docs.xlscript.org/"
 repo_url = "https://github.com/dunlopWill/xlscript"
 repo_name = "dunlopWill/xlscript"
 
-extra_css = ["stylesheets/repl.css"]
+extra_css = ["stylesheets/theme.css", "stylesheets/repl.css"]
 
 nav = [
     { "xlscript" = "index.md" },
@@ -42,17 +42,23 @@ nav = [
 ]
 
 [project.theme]
+logo = "assets/images/logo.svg"
+favicon = "assets/images/logo.svg"
 features = ["navigation.footer", "navigation.expand"]
 
 [[project.theme.palette]]
 media = "(prefers-color-scheme: light)"
 scheme = "default"
+primary = "custom"
+accent = "custom"
 toggle.icon = "material/brightness-7"
 toggle.name = "Switch to dark mode"
 
 [[project.theme.palette]]
 media = "(prefers-color-scheme: dark)"
 scheme = "slate"
+primary = "custom"
+accent = "custom"
 toggle.icon = "material/brightness-4"
 toggle.name = "Switch to light mode"
 
