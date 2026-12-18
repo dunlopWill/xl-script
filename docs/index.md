@@ -17,7 +17,22 @@ Everyone should be able to script with confidence and safety.
 
 The functions and abstractions you want to use are immediately available to you.
 
-#### TODO Example re SUMIF
+`SUMIF`, `COUNTIF` and `AVERAGEIF` work just as they do in a spreadsheet, with lists in place of ranges:
+
+```text title="sales.xlscript"
+regions = {"North"; "South"; "North"; "East"; "South"}
+sales = {1200; 950; 1430; 800; 1100}
+
+SUMIF(regions, "North", sales)
+COUNTIF(sales, ">1000")
+AVERAGEIF(regions, "South", sales)
+```
+
+```text title="Output"
+2630.0
+3
+1025.0
+```
 
 See [functions](./functions.md) for a full list.
 
@@ -25,7 +40,23 @@ See [functions](./functions.md) for a full list.
 
 The REPL suggests variables and functions as you type, saving you from looking up details in the docs.
 
-#### TODO interactive example
+Start typing a function and the REPL lists the ones that match, with their arguments:
+
+```text
+> SUMI
+  SUMIF    SUMIF(range, criteria, [sum_range])
+  SUMIFS   SUMIFS(sum_range, criteria_range1, criteria1, ...)
+```
+
+Once you're inside the brackets, the bottom of the screen shows what each argument is, with the one you're on underlined:
+
+```text
+> SUMIF(regions, 
+
+SUMIF(range, criteria, [sum_range])  Adds the values that meet a condition.
+```
+
+It knows your variables too, so `sa` suggests `sales`. [Try it in your browser](try-it.md#use-the-repl).
 
 ### Help with mistakes
 
@@ -38,11 +69,34 @@ xlscript --check buggy.xlscript
 
 ### IDE support
 
-There is an LSP for xlscript and a [VS Code extension](https://marketplace.visualstudio.com/items?itemName=WillDunlop.xlscript). See [Get help in your editor](usage.md#get-help-in-your-editor) to set them up:
+There is an LSP for xlscript and a [VS Code extension](https://marketplace.visualstudio.com/items?itemName=WillDunlop.xlscript). See [Get help in your editor](usage.md#get-help-in-your-editor) to set them up.
 
-#### TODO VS Code extension example
+In VS Code, open a `.xlscript` file and press the play button at the top right, or Ctrl+F5, to run it. Your script is coloured, and it has the same suggestions and argument hints as the REPL.
 
-#### TODO LSP in action example
+Mistakes are underlined as you type, so you can fix them before you run anything:
+
+```text title="report.xlscript"
+regions = {"North"; "South"; "North"}
+sales = {1200; 950; 1430}
+
+ROUND(SUMIF(region, "North", sales))
+^^^^^       ^^^^^^
+```
+
+```text title="xlscript --check report.xlscript"
+report.xlscript:4:1: `ROUND(number, num_digits)` needs 2 arguments, but got 1
+report.xlscript:4:13: `region` isn't defined yet. Did you mean `regions`?
+```
+
+Point at a function to see what it does:
+
+```text title="Hover on SUMIF"
+SUMIF(range, criteria, [sum_range])
+
+Adds the values that meet a condition.
+```
+
+The language server works in any editor that supports LSP, such as Neovim.
 
 ## Philosophy
 
