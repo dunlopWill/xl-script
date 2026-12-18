@@ -27,7 +27,7 @@ No install needed: [run a script](https://docs.xlscript.org/try-it/) or [use the
 Needs Python 3.12+ and [uv](https://docs.astral.sh/uv/getting-started/installation/):
 
 ```bash
-uv tool install 'xlscriptpy[lsp][tables]'
+uv tool install 'xlscriptpy[lsp,tables]'
 xlscript script.xlscript
 ```
 
