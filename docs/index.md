@@ -176,6 +176,7 @@ xlscript doesn't open or change spreadsheet files, and it has no cells. You put 
 - [Tutorial](tutorial.md): go from "Hello, world!" to a month-end report
 - [Building blocks](building-blocks.md): the values and actions every script is made from
 - [Coming from spreadsheets](spreadsheets.md): what's the same and what's different
+- [Coming from other languages](other-languages.md): how xlscript compares with Python and JavaScript
 - [Installation](installation.md): put xlscript on your computer
 - [Usage](usage.md): every way to run xlscript, and how to set up your editor
 - [AI agents](ai-agents.md): have an agent write scripts that you can read and check
