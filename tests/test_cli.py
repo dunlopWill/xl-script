@@ -36,6 +36,44 @@ def test_script_error_reports_line_number(tmp_path):
     assert f"{script}:2:" in result.output
 
 
+@pytest.mark.parametrize("line", ["1/x", "NA()", "{1, 2} / x", "{1; 1} / {1; x}"])
+def test_printing_an_error_value_exits_with_1(tmp_path, line):
+    script = tmp_path / "script.xlscript"
+    script.write_text(f"x = 0\n{line}\n1 + 1\n", encoding="utf-8")
+
+    result = runner.invoke(cli.app, [str(script)])
+
+    assert result.exit_code == 1
+    assert f"{script}:2: the result is an error" in result.stderr
+    # The rest of the script still runs.
+    assert result.stdout.endswith("2.0\n")
+
+
+@pytest.mark.parametrize(
+    "lines",
+    [
+        'x = 0\nIFERROR(1/x, "none")\n',
+        'x = 0\ny = 1/x\nIFERROR(y, "none")\n',
+        "x = 0\ny = 1/x\n1 + 1\n",
+    ],
+)
+def test_errors_that_are_not_printed_exit_with_0(tmp_path, lines):
+    script = tmp_path / "script.xlscript"
+    script.write_text(lines, encoding="utf-8")
+
+    result = runner.invoke(cli.app, [str(script)])
+
+    assert result.exit_code == 0, result.output
+
+
+def test_repl_carries_on_after_an_error_value():
+    result = runner.invoke(cli.app, input="1/0\n1 + 1\n\n")
+
+    assert result.exit_code == 0, result.output
+    assert "#DIV/0!" in result.output
+    assert "2.0" in result.output
+
+
 def test_missing_script_file(tmp_path):
     result = runner.invoke(cli.app, [str(tmp_path / "missing.txt")])
 
@@ -93,7 +131,7 @@ def test_script_reports_errors_the_check_cannot_predict(tmp_path, monkeypatch):
     def fail(line):
         raise ValueError("unexpected")
 
-    monkeypatch.setattr(cli, "run_line", fail)
+    monkeypatch.setattr(cli, "evaluate", fail)
     script = tmp_path / "script.xlscript"
     script.write_text("\n1 + 1\n", encoding="utf-8")
 

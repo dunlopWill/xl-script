@@ -34,6 +34,8 @@ You can [edit and run this script in your browser](try-it.md#run-a-script) to se
 
 Blank lines and lines starting with `#` are ignored. The script is [checked for mistakes](#check-a-script-for-mistakes) first. If there are any, it lists them and nothing runs. If a line still fails while running, the script stops and shows the line number.
 
+If a printed result is an error such as `#DIV/0!` or `#N/A`, the rest of the script still runs, but the exit code is 1 and the line number is shown. To return something else instead, wrap the formula in `IFERROR`. An error stored in a variable doesn't count unless it's printed.
+
 ## Check a script for mistakes
 
 Add `--check` to look for mistakes without running the script:
