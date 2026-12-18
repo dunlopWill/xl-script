@@ -6,7 +6,9 @@ You can [try xlscript in your browser](try-it.md) without installing anything. T
 
 ### Python
 
-xlscript is written in Python. So, you need Python to run it. Specifically, 3.12 or higher.
+!!! info "Python 3.12 or higher"
+
+    xlscript is written in Python, so you need Python 3.12 or higher to run it.
 
 Go to [python.org/downloads/](https://www.python.org/downloads/) to install Python.
 
@@ -28,10 +30,14 @@ uv tool install 'xlscriptpy[lsp][tables]'
 
     The package is called `xlscriptpy`, make sure to include **py** at the end.
 
-**3. Check that it works.**
+Then check that it works:
 
 ```bash
 xlscript --help
 ```
 
-If you see a list of options, you're ready to [write your first script](tutorial.md). If the terminal can't find `xlscript`, run `uv tool update-shell`, then open a new terminal and try again.
+If you see a list of options, you're ready to [write your first script](tutorial.md).
+
+!!! failure "Command not found?"
+
+    If the terminal can't find `xlscript`, run `uv tool update-shell`, then open a new terminal and try again.

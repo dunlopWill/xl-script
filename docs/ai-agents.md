@@ -8,7 +8,9 @@ Scripts suit this well because you can check the agent's work. If you know sprea
 
 A **skill** is a folder of instructions that an agent reads when it needs them. The [xlscript skill](https://github.com/dunlopWill/xlscript/tree/main/src/xlscript/.agents/skills/xlscript) teaches an agent how the language works and how it differs from Excel.
 
-You need [uv](installation.md#install-xlscript) first.
+!!! info
+
+    You need [uv](installation.md#install-xlscript) first.
 
 ### In a Python project
 
@@ -44,7 +46,9 @@ Then download [the xlscript repository](https://github.com/dunlopWill/xlscript/a
 | Claude Code | `.claude/skills/xlscript` | `~/.claude/skills/xlscript` |
 | Codex | `.agents/skills/xlscript` | `~/.agents/skills/xlscript` |
 
-Folders that start with a dot may be hidden in your file manager. For other agents, check their documentation for where skills go.
+!!! tip
+
+    Folders that start with a dot may be hidden in your file manager. For other agents, check their documentation for where skills go.
 
 ## Ask for a script
 
@@ -96,6 +100,6 @@ These work with any agent that can run commands, with or without the skill:
 | --- | --- |
 | `xlscript --check script.xlscript` | Every mistake, with its line and column, without running the script. The exit code is 1 if there are any. |
 | `xlscript script.xlscript` | The results. The exit code is 1 if a printed result is an error such as `#N/A`. An error stored in a variable and never printed doesn't change the exit code, so the agent still needs to read the output. |
-| `xlscript --lsp` | A [language server](usage.md#get-help-in-your-editor), for agents that can connect to one. It reports mistakes and describes functions. |
+| `xlscript --lsp` | A [language server](lsp.md), for agents that can connect to one. It reports mistakes and describes functions. |
 
 The skill includes a small program that asks the language server about functions, so the agent can look up what your version supports instead of guessing.

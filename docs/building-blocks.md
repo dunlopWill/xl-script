@@ -49,7 +49,9 @@ Write numbers with digits and a point for decimals. Add `%` for a percentage, wh
 
 Whole numbers and decimals are the same kind of value, so `1020.0` is the same as `1020`. Use [`TEXT`](tutorial.md#4-make-the-results-readable) to choose how a number looks.
 
-Don't put commas in numbers: write `1000`, not `1,000`.
+!!! warning "No commas in numbers"
+
+    Write `1000`, not `1,000`.
 
 #### Dates are numbers too
 
@@ -120,7 +122,9 @@ No sales yet
 
 An error value doesn't stop the script, and you won't see it until you show the result.
 
-These are different from mistakes such as a misspelled name, which xlscript [finds before it runs your script](usage.md#check-a-script-for-mistakes).
+!!! note "Errors aren't mistakes"
+
+    These are different from mistakes such as a misspelled name, which xlscript [finds before it runs your script](usage.md#check-a-script-for-mistakes).
 
 ### Lists and tables
 
@@ -159,7 +163,9 @@ sales * 10%
 [[120.0 95.0 143.0]]
 ```
 
-Lists and tables are the same thing in different shapes. Excel calls them both **arrays**, and you'll see that word in the names of some function arguments.
+!!! info "Arrays"
+
+    Lists and tables are the same thing in different shapes. Excel calls them both **arrays**, and you'll see that word in the names of some function arguments.
 
 ### Functions
 
@@ -178,9 +184,11 @@ SUM(MAP({1200, 950}, commission))
 107.5
 ```
 
-It's more limited than the other values. You can't show a function on a line of its own, calculate with it, as in `commission * 2`, put it in a list, or get one back from another function.
+!!! warning "What you can't do with a function"
 
-Only functions you make yourself work this way. To use a built-in function with `MAP`, put it inside a `LAMBDA`, as in `MAP(sales, LAMBDA(s, ROUND(s, 0)))`.
+    It's more limited than the other values. You can't show a function on a line of its own, calculate with it, as in `commission * 2`, put it in a list, or get one back from another function.
+
+    Only functions you make yourself work this way. To use a built-in function with `MAP`, put it inside a `LAMBDA`, as in `MAP(sales, LAMBDA(s, ROUND(s, 0)))`.
 
 See [Write your own function](#write-your-own-function) for how to make one.
 
@@ -291,11 +299,11 @@ with_tax(50, 20%)
 60.0
 ```
 
-Some rules to know:
+!!! note "Rules to know"
 
-- Define a function before the lines that use it. It can use functions you defined earlier, but not itself.
-- You can't reuse the name of a [built-in function](functions.md), such as `SUM`.
-- A function remembers the variables it was made with. If you change one of them later, the function [doesn't change](tutorial.md#3-give-things-names).
+    - Define a function before the lines that use it. It can use functions you defined earlier, but not itself.
+    - You can't reuse the name of a [built-in function](functions.md), such as `SUM`.
+    - A function remembers the variables it was made with. If you change one of them later, the function [doesn't change](tutorial.md#3-give-things-names).
 
 #### Use it on a list
 
@@ -312,9 +320,13 @@ TEXTJOIN(", ", TRUE, MAP(sales, commission))
 70, 47.5, 93
 ```
 
-Don't write `commission(sales)` here. That gives the function the whole list at once, so `MIN` and `MAX` would each look at every sale together and the answer would be wrong.
+!!! warning "Use `MAP`, not `commission(sales)`"
 
-For a rule you only need once, you can put the `LAMBDA` straight inside `MAP`, as in `MAP(sales, LAMBDA(s, s * 10%))`.
+    Don't write `commission(sales)` here. That gives the function the whole list at once, so `MIN` and `MAX` would each look at every sale together and the answer would be wrong.
+
+!!! tip "One-off rules"
+
+    For a rule you only need once, you can put the `LAMBDA` straight inside `MAP`, as in `MAP(sales, LAMBDA(s, s * 10%))`.
 
 These functions can use a function of yours:
 

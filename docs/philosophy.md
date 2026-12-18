@@ -12,11 +12,19 @@ xlscript is built on the following principles:
 
 Many white-collar workers have, unwittingly, learned to program in spreadsheets by applying formulas/functions:
 
-> "…Excel is the world’s most widely used functional programming language."" - [Simon Peyton Jones](https://simon.peytonjones.org/)
+!!! quote "Simon Peyton Jones"
+
+    "…Excel is the world’s most widely used functional programming language."
+
+    — [Simon Peyton Jones](https://simon.peytonjones.org/)
 
 And, they have demonstrated technical aptitude for some time:
 
-> "…it turns out that people in the accounts department have been doing FP [Functional Programming] for longer than they [developers] have." - [Kevlin Henney](https://x.com/kevlinhenney?lang=en)
+!!! quote "Kevlin Henney"
+
+    "…it turns out that people in the accounts department have been doing FP [Functional Programming] for longer than they [developers] have."
+
+    — [Kevlin Henney](https://x.com/kevlinhenney?lang=en)
 
 Often the next suggested step is to learn a new programming or scripting language like Python. But this often requires time that not everyone always has.
 

@@ -1,6 +1,10 @@
 # Neovim
 
-This needs Neovim 0.11 or later. Save this as `~/.config/nvim/plugin/xlscript.lua`:
+!!! info
+
+    This needs Neovim 0.11 or later.
+
+Save this as `~/.config/nvim/plugin/xlscript.lua`:
 
 ```lua title="~/.config/nvim/plugin/xlscript.lua"
 vim.filetype.add({ extension = { xlscript = "xlscript" } })
@@ -19,4 +23,8 @@ vim.lsp.config("xlscript", {
 vim.lsp.enable("xlscript")
 ```
 
-Then open a `.xlscript` file. Press `K` on a function to see what it does. If nothing happens, run `:checkhealth vim.lsp`.
+Then open a `.xlscript` file. Press `K` on a function to see what it does.
+
+!!! failure "Nothing happens?"
+
+    Run `:checkhealth vim.lsp`.

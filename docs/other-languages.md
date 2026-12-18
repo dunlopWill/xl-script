@@ -76,11 +76,19 @@ In Python, `1 < 2 < 3` checks both comparisons. In xlscript, it compares from le
 | `1 < 2 < 3` | `True` | `true` | `False` |
 | `3 > 2 > 1` | `True` | `false` | `True` |
 
-`1 < 2` gives `TRUE`, and `TRUE < 3` is `False` because `TRUE` comes after every number. Use `AND(1 < 2, 2 < 3)` instead.
+`1 < 2` gives `TRUE`, and `TRUE < 3` is `False` because `TRUE` comes after every number.
+
+!!! tip
+
+    Use `AND(1 < 2, 2 < 3)` instead.
 
 ## Arithmetic
 
-All numbers are decimals, as in JavaScript, so `7 / 2` gives `3.5` and `12 * 85` gives `1020.0`. They have the same rounding as both languages too, so `0.1 + 0.2` gives `0.30000000000000004`. Use `ROUND` before you show or compare money.
+All numbers are decimals, as in JavaScript, so `7 / 2` gives `3.5` and `12 * 85` gives `1020.0`.
+
+!!! warning "Rounding"
+
+    Numbers have the same rounding as both languages too, so `0.1 + 0.2` gives `0.30000000000000004`. Use `ROUND` before you show or compare money.
 
 Some operators and functions work differently from Python or JavaScript:
 
@@ -116,7 +124,9 @@ no
 #VALUE!
 ```
 
-To check for empty text, use a comparison such as `name <> ""`.
+!!! tip
+
+    To check for empty text, use a comparison such as `name <> ""`.
 
 ## Errors are values
 
@@ -136,7 +146,9 @@ IFERROR(average, 0)
 0
 ```
 
-If a line shows an error, the exit code is 1. See [Run a script](usage.md#run-a-script).
+!!! info "Exit code"
+
+    If a line shows an error, the exit code is 1. See [Run a script](usage.md#run-a-script).
 
 ## Names
 
@@ -165,7 +177,9 @@ An operator on a list works on every item, as in NumPy or pandas. A row and a co
  [21.0 22.0 23.0]]
 ```
 
-That also means `{1, 2, 3} = 2` gives a list, `[[False True False]]`, rather than a single answer. In Python, `[1, 2, 3] == 2` is `False`.
+!!! warning "Comparing a list"
+
+    That also means `{1, 2, 3} = 2` gives a list, `[[False True False]]`, rather than a single answer. In Python, `[1, 2, 3] == 2` is `False`.
 
 ## Functions
 

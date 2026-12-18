@@ -34,7 +34,9 @@ You can [edit and run this script in your browser](try-it.md#run-a-script) to se
 
 Blank lines and lines starting with `#` are ignored. The script is [checked for mistakes](#check-a-script-for-mistakes) first. If there are any, it lists them and nothing runs. If a line still fails while running, the script stops and shows the line number.
 
-If a printed result is an error such as `#DIV/0!` or `#N/A`, the rest of the script still runs, but the exit code is 1 and the line number is shown. To return something else instead, wrap the formula in `IFERROR`. An error stored in a variable doesn't count unless it's printed.
+!!! info "Errors and the exit code"
+
+    If a printed result is an error such as `#DIV/0!` or `#N/A`, the rest of the script still runs, but the exit code is 1 and the line number is shown. To return something else instead, wrap the formula in `IFERROR`. An error stored in a variable doesn't count unless it's printed.
 
 ## Check a script for mistakes
 
@@ -51,11 +53,17 @@ script.xlscript:4:12: Unknown function `SUMM`. Did you mean `SUM`?
 script.xlscript:7:1: `ROUND(number, num_digits)` needs 2 arguments, but got 1
 ```
 
-The exit code is 1 if there are any mistakes, and 0 if there are none. It can't find mistakes that depend on values, such as dividing by a variable that is 0.
+The exit code is 1 if there are any mistakes, and 0 if there are none.
+
+!!! note
+
+    `--check` can't find mistakes that depend on values, such as dividing by a variable that is 0.
 
 ## Summarise tables
 
-`GROUPBY` and `PIVOTBY` need the `tables` extra, which is a larger download. They aren't available in the browser.
+!!! info "Needs the `tables` extra"
+
+    `GROUPBY` and `PIVOTBY` need the `tables` extra, which is a larger download. They aren't available in the browser.
 
 ```sh
 uv tool install 'xlscriptpy[tables]'
@@ -67,7 +75,9 @@ Use a `LAMBDA` to say how to summarise each group:
 GROUPBY({"a";"b";"a"}, {1;2;3}, LAMBDA(v, SUM(v)))
 ```
 
-To install this and the editor support together, use `'xlscriptpy[lsp,tables]'`.
+!!! tip
+
+    To install this and the editor support together, use `'xlscriptpy[lsp,tables]'`.
 
 ## Use the REPL
 
