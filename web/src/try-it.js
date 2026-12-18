@@ -1,4 +1,5 @@
-// "Try it" page: runs xlscript in Pyodide, as an editable script and a REPL.
+// "Try it" pages: run xlscript in Pyodide, as an editable script and/or a REPL.
+// Each panel is optional, so a page can hold either or both.
 import { createEditor, createReplInput } from "./editor.js";
 import pageSource from "./page.py";
 
@@ -11,7 +12,8 @@ const scriptOutput = document.getElementById("xlscript-output");
 const replInput = document.getElementById("xl-repl-input");
 const replOutput = document.getElementById("xl-repl-output");
 
-const editor = createEditor(document.getElementById("xlscript-input"), () => scriptRun.click());
+const scriptInput = document.getElementById("xlscript-input");
+const editor = scriptInput && createEditor(scriptInput, () => scriptRun.click());
 
 function print(output, text) {
   output.textContent += `${text}\n`;
@@ -70,13 +72,14 @@ async function start() {
   const analysis = Object.fromEntries(
     ["check", "complete", "function_at", "highlight", "signature_at"].map((name) => [name, fromJson(page[name])]),
   );
-  setUpScript(pyodide, page, analysis);
-  setUpRepl(pyodide, page, analysis);
+  if (editor) setUpScript(pyodide, page, analysis);
+  if (replInput) setUpRepl(pyodide, page, analysis);
 }
 
 start().catch((error) => {
   console.error(error);
   const message = "Could not load xlscript. Check your connection and reload the page.\n";
-  scriptOutput.textContent = message;
-  replOutput.textContent = message;
+  for (const output of [scriptOutput, replOutput]) {
+    if (output) output.textContent = message;
+  }
 });

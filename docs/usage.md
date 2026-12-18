@@ -34,7 +34,9 @@ You can [edit and run this script in your browser](try-it.md#run-a-script) to se
 
 Blank lines and lines starting with `#` are ignored. The script is [checked for mistakes](#check-a-script-for-mistakes) first. If there are any, it lists them and nothing runs. If a line still fails while running, the script stops and shows the line number.
 
-If a printed result is an error such as `#DIV/0!` or `#N/A`, the rest of the script still runs, but the exit code is 1 and the line number is shown. To return something else instead, wrap the formula in `IFERROR`. An error stored in a variable doesn't count unless it's printed.
+!!! info "Errors and the exit code"
+
+    If a printed result is an error such as `#DIV/0!` or `#N/A`, the rest of the script still runs, but the exit code is 1 and the line number is shown. To return something else instead, wrap the formula in `IFERROR`. An error stored in a variable doesn't count unless it's printed.
 
 ## Check a script for mistakes
 
@@ -51,11 +53,17 @@ script.xlscript:4:12: Unknown function `SUMM`. Did you mean `SUM`?
 script.xlscript:7:1: `ROUND(number, num_digits)` needs 2 arguments, but got 1
 ```
 
-The exit code is 1 if there are any mistakes, and 0 if there are none. It can't find mistakes that depend on values, such as dividing by a variable that is 0.
+The exit code is 1 if there are any mistakes, and 0 if there are none.
+
+!!! note
+
+    `--check` can't find mistakes that depend on values, such as dividing by a variable that is 0.
 
 ## Summarise tables
 
-`GROUPBY` and `PIVOTBY` need the `tables` extra, which is a larger download. They aren't available in the browser.
+!!! info "Needs the `tables` extra"
+
+    `GROUPBY` and `PIVOTBY` need the `tables` extra, which is a larger download. They aren't available in the browser.
 
 ```sh
 uv tool install 'xlscriptpy[tables]'
@@ -67,54 +75,9 @@ Use a `LAMBDA` to say how to summarise each group:
 GROUPBY({"a";"b";"a"}, {1;2;3}, LAMBDA(v, SUM(v)))
 ```
 
-To install this and the editor support together, use `'xlscriptpy[lsp,tables]'`.
+!!! tip
 
-## Get help in your editor
-
-xlscript has a language server, which colours your script, underlines mistakes, suggests variables and functions, and explains functions as you type. Install it with the `lsp` extra:
-
-```sh
-uv tool install 'xlscriptpy[lsp]'
-```
-
-### Neovim
-
-This needs Neovim 0.11 or later. Save this as `~/.config/nvim/plugin/xlscript.lua`:
-
-```lua title="~/.config/nvim/plugin/xlscript.lua"
-vim.filetype.add({ extension = { xlscript = "xlscript" } })
-
-vim.api.nvim_create_autocmd("FileType", {
-  pattern = "xlscript",
-  callback = function()
-    vim.bo.commentstring = "# %s"
-  end,
-})
-
-vim.lsp.config("xlscript", {
-  cmd = { "xlscript", "--lsp" },
-  filetypes = { "xlscript" },
-})
-vim.lsp.enable("xlscript")
-```
-
-Then open a `.xlscript` file. Press `K` on a function to see what it does. If nothing happens, run `:checkhealth vim.lsp`.
-
-### VS Code
-
-Install the [xlscript extension](https://marketplace.visualstudio.com/items?itemName=WillDunlop.xlscript) from the Visual Studio Marketplace, or run this in a terminal:
-
-```sh
-code --install-extension WillDunlop.xlscript
-```
-
-You can also search for **xlscript** in the Extensions view in VS Code.
-
-Then open a `.xlscript` file. Press the play button at the top right, or Ctrl+F5, to save and run it. Point at a function to see what it does. If VS Code can't find `xlscript`, set `xlscript.path` in your settings to its full path.
-
-### Other editors
-
-Set up a language server for `.xlscript` files that runs `xlscript --lsp` and communicates over standard input and output.
+    To install this and the editor support together, use `'xlscriptpy[lsp,tables]'`.
 
 ## Use the REPL
 

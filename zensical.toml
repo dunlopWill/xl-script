@@ -4,31 +4,61 @@ site_url = "https://docs.xlscript.org/"
 repo_url = "https://github.com/dunlopWill/xlscript"
 repo_name = "dunlopWill/xlscript"
 
-extra_css = ["stylesheets/repl.css"]
+extra_css = ["stylesheets/theme.css", "stylesheets/repl.css"]
 
 nav = [
-    { "Home" = "index.md" },
-    { "Tutorial" = "tutorial.md" },
-    { "Building blocks" = "building-blocks.md" },
-    { "Coming from spreadsheets" = "spreadsheets.md" },
-    { "Coming from other languages" = "other-languages.md" },
-    { "Installation" = "installation.md" },
-    { "Usage" = "usage.md" },
-    { "AI agents" = "ai-agents.md" },
-    { "Functions" = "functions.md" },
-    { "Try it" = "try-it.md" },
-    { "API Reference" = "api.md" },
+    { "xlscript" = "index.md" },
+    { "Install" = "installation.md" },
+    { "Overview" = [
+        { "Vision" = "vision.md" },
+        { "Philosophy" = "philosophy.md" },
+    ] },
+    { "Features" = [
+        { "Batteries included" = "batteries-included.md" },
+        { "Auto-complete" = "auto-completion.md" },
+        { "Help with mistakes" = "help-with-mistakes.md" },
+    ] },
+    { "Try it in your browser" = [
+        { "REPL" = "repl.md" },
+        { "Script" = "try-it.md" },
+    ] },
+    { "Learn" = [
+        { "Tutorial" = "tutorial.md" },
+        { "Building blocks" = "building-blocks.md" },
+        { "Coming from spreadsheets" = "spreadsheets.md" },
+        { "Coming from Python or JavaScript" = "other-languages.md" },
+        { "Editor Support" = [
+            { "LSP" = "lsp.md" },
+            { "Neovim" = "neovim.md" },
+            { "VS Code" = "vscode.md" },
+            { "Other editors" = "other-editors.md" },
+        ] },
+        { "Develop with AI" = "ai-agents.md" },
+        { "Usage" = "usage.md" },
+    ] },
+    { "Reference" = [
+        { "Functions" = "functions.md" },
+    ] },
 ]
+
+[project.theme]
+logo = "assets/images/logo.svg"
+favicon = "assets/images/logo.svg"
+features = ["navigation.footer", "navigation.expand"]
 
 [[project.theme.palette]]
 media = "(prefers-color-scheme: light)"
 scheme = "default"
+primary = "custom"
+accent = "custom"
 toggle.icon = "material/brightness-7"
 toggle.name = "Switch to dark mode"
 
 [[project.theme.palette]]
 media = "(prefers-color-scheme: dark)"
 scheme = "slate"
+primary = "custom"
+accent = "custom"
 toggle.icon = "material/brightness-4"
 toggle.name = "Switch to light mode"
 

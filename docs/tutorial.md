@@ -7,7 +7,9 @@ There are two ways to follow along:
 - **In your browser:** open [Try it](try-it.md#run-a-script), replace the example with each script below, and press **Run**.
 - **On your computer:** [install xlscript](installation.md) first. Step 1 shows you how to save and run a file.
 
-Type the scripts out rather than pasting them if you can. Making small mistakes, and fixing them, is a good way to learn.
+!!! tip "Type, don't paste"
+
+    Type the scripts out rather than pasting them if you can. Making small mistakes, and fixing them, is a good way to learn.
 
 ## 1. Say hello
 
@@ -126,7 +128,9 @@ Invoice for Acme Ltd
 Amount due: 1,020.00
 ```
 
-Text always goes inside double quotes. Without them, xlscript thinks `Acme` is the name of a variable.
+!!! warning "Quote your text"
+
+    Text always goes inside double quotes. Without them, xlscript thinks `Acme` is the name of a variable.
 
 ## 5. Make decisions
 
@@ -287,11 +291,13 @@ Top seller: Cal
 
 The script has three parts: the values that change, the calculations, and the results. Many programs are laid out this way. Next month you only need to edit the top part and run it again.
 
-If you're using a terminal, you can save the report to a file instead of showing it on screen:
+!!! tip "Save the report to a file"
 
-```sh
-xlscript report.xlscript > report.txt
-```
+    If you're using a terminal, you can save the report to a file instead of showing it on screen:
+
+    ```sh
+    xlscript report.xlscript > report.txt
+    ```
 
 ## 9. Fix mistakes
 
@@ -322,7 +328,9 @@ xlscript checks the whole script before it runs any of it, so you can fix everyt
 | Cell references like `A1:A3` aren't supported | Use a variable or a list instead. |
 | Not a valid formula | Check for an `=` at the start of the line, or for semicolons between arguments. Use commas. |
 
-A script can run without any messages and still give the wrong answer. When that happens, put a variable's name on its own line to see its value, and work through the steps until you find one that looks wrong.
+!!! tip "No messages, wrong answer?"
+
+    A script can run without any messages and still give the wrong answer. When that happens, put a variable's name on its own line to see its value, and work through the steps until you find one that looks wrong.
 
 **Try it:** fix both mistakes in `oops.xlscript`.
 
@@ -358,4 +366,4 @@ You can probably read most of it.
 - Pick a small calculation you do every week and turn it into a script.
 - Read [Coming from spreadsheets](spreadsheets.md) for a summary of the differences.
 - [Use the REPL](usage.md#use-the-repl) to try formulas one at a time.
-- [Set up your editor](usage.md#get-help-in-your-editor) to colour your scripts and suggest functions as you type.
+- [Set up your editor](lsp.md) to colour your scripts and suggest functions as you type.

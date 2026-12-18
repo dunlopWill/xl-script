@@ -81,6 +81,8 @@ See [Write your own function](building-blocks.md#write-your-own-function) for mo
 
 ## Finding functions
 
-Most common Excel functions are included, but not all of them. If one is missing, xlscript tells you when you run the script and may suggest a similar name.
+!!! note
+
+    Most common Excel functions are included, but not all of them. If one is missing, xlscript tells you when you run the script and may suggest a similar name.
 
 See [all the functions](functions.md), with an example of each. You can also start typing a name in the [browser](try-it.md) or the [REPL](usage.md#use-the-repl). Both suggest functions that match, and show which arguments they need.
