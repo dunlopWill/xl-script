@@ -13,7 +13,7 @@ If you can write `=IF(A1>10, "Yes", "No")`, you can write xlscript. Spreadsheet 
 ## Install
 
 ```bash
-uv tool install 'xlscriptpy[lsp][tables]'
+uv tool install 'xlscriptpy[lsp,tables]'
 ```
 
 Needs [uv](https://docs.astral.sh/uv/getting-started/installation/) and Python 3.12+. See [Install](installation.md) for the details.

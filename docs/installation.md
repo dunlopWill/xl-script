@@ -23,12 +23,21 @@ Follow the instructions and download it at [https://docs.astral.sh/uv/getting-st
 Open the terminal and run:
 
 ```bash
-uv tool install 'xlscriptpy[lsp][tables]'
+uv tool install 'xlscriptpy[lsp,tables]'
 ```
 
 !!! warning "xlscriptpy"
 
     The package is called `xlscriptpy`, make sure to include **py** at the end.
+
+!!! tip "Optional extras"
+
+    The `[lsp,tables]` part installs two optional extras. xlscript works without them, but they're worth having:
+
+    - `lsp` adds [editor support](lsp.md): colours, underlined mistakes, suggestions and help as you type.
+    - `tables` adds `GROUPBY` and `PIVOTBY` for [summarising tables](usage.md#summarise-tables). It's a larger download.
+
+    To leave both out, run `uv tool install xlscriptpy`. To install just one, name it alone, for example `'xlscriptpy[lsp]'`.
 
 Then check that it works:
 
