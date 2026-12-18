@@ -69,53 +69,6 @@ GROUPBY({"a";"b";"a"}, {1;2;3}, LAMBDA(v, SUM(v)))
 
 To install this and the editor support together, use `'xlscriptpy[lsp,tables]'`.
 
-## Get help in your editor
-
-xlscript has a language server, which colours your script, underlines mistakes, suggests variables and functions, and explains functions as you type. Install it with the `lsp` extra:
-
-```sh
-uv tool install 'xlscriptpy[lsp]'
-```
-
-### Neovim
-
-This needs Neovim 0.11 or later. Save this as `~/.config/nvim/plugin/xlscript.lua`:
-
-```lua title="~/.config/nvim/plugin/xlscript.lua"
-vim.filetype.add({ extension = { xlscript = "xlscript" } })
-
-vim.api.nvim_create_autocmd("FileType", {
-  pattern = "xlscript",
-  callback = function()
-    vim.bo.commentstring = "# %s"
-  end,
-})
-
-vim.lsp.config("xlscript", {
-  cmd = { "xlscript", "--lsp" },
-  filetypes = { "xlscript" },
-})
-vim.lsp.enable("xlscript")
-```
-
-Then open a `.xlscript` file. Press `K` on a function to see what it does. If nothing happens, run `:checkhealth vim.lsp`.
-
-### VS Code
-
-Install the [xlscript extension](https://marketplace.visualstudio.com/items?itemName=WillDunlop.xlscript) from the Visual Studio Marketplace, or run this in a terminal:
-
-```sh
-code --install-extension WillDunlop.xlscript
-```
-
-You can also search for **xlscript** in the Extensions view in VS Code.
-
-Then open a `.xlscript` file. Press the play button at the top right, or Ctrl+F5, to save and run it. Point at a function to see what it does. If VS Code can't find `xlscript`, set `xlscript.path` in your settings to its full path.
-
-### Other editors
-
-Set up a language server for `.xlscript` files that runs `xlscript --lsp` and communicates over standard input and output.
-
 ## Use the REPL
 
 Run `xlscript` without a file to type formulas one at a time. Press Enter on an empty line to quit. If a line has a mistake, the REPL explains it and you can try again.

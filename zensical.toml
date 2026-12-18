@@ -27,7 +27,12 @@ nav = [
         { "Building blocks" = "building-blocks.md" },
         { "Coming from spreadsheets" = "spreadsheets.md" },
         { "Coming from Python or JavaScript" = "other-languages.md" },
-        { "Editor Support" = "index.md" },
+        { "Editor Support" = [
+            { "LSP" = "lsp.md" },
+            { "Neovim" = "neovim.md" },
+            { "VS Code" = "vscode.md" },
+            { "Other editors" = "other-editors.md" },
+        ] },
         { "Develop with AI" = "ai-agents.md" },
         { "Usage" = "usage.md" },
     ] },
