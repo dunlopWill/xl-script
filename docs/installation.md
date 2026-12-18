@@ -1,80 +1,37 @@
 # Installation
 
-You can [try xlscript in your browser](try-it.md) without installing anything. To run scripts saved on your computer, install it as described here.
+You can [try xlscript in your browser](try-it.md) without installing anything. To use it on your computer, install it as described here.
+
+## Dependencies
+
+### Python
+
+xlscript is written in Python. So, you need Python to run it. Specifically, 3.12 or higher.
+
+Go to [python.org/downloads/](https://www.python.org/downloads/) to install Python.
+
+### uv
+
+[uv](https://docs.astral.sh/uv/) is a free tool for managing Python packages and tools.
+
+Follow the instructions and download it at [https://docs.astral.sh/uv/getting-started/installation/](https://docs.astral.sh/uv/getting-started/installation/).
 
 ## Install xlscript
 
-You'll type a few commands into a terminal. To open one, search for **Terminal** in the Start menu on Windows (or **PowerShell** on older versions), or in Spotlight on a Mac.
+Open the terminal and run:
 
-**1. Install uv.** [uv](https://docs.astral.sh/uv/) is a free tool that installs xlscript and everything it needs, including Python.
-
-=== "Windows"
-
-    ```powershell
-    powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
-    ```
-
-=== "Mac and Linux"
-
-    ```sh
-    curl -LsSf https://astral.sh/uv/install.sh | sh
-    ```
-
-Close the terminal and open a new one, so that it can find uv.
-
-On a work computer, you may need to ask your IT team to do this.
-
-**2. Install xlscript.**
-
-```sh
-uv tool install xlscriptpy
+```bash
+uv tool install 'xlscriptpy[lsp][tables]'
 ```
 
-The package is called `xlscriptpy`, but the command you run is `xlscript`.
+!!! warning "xlscriptpy"
+
+    The package is called `xlscriptpy`, make sure to include **py** at the end.
 
 **3. Check that it works.**
 
-```sh
+```bash
 xlscript --help
 ```
 
 If you see a list of options, you're ready to [write your first script](tutorial.md). If the terminal can't find `xlscript`, run `uv tool update-shell`, then open a new terminal and try again.
-
-## Update xlscript
-
-```sh
-uv tool upgrade xlscriptpy
-```
-
-## Use pip instead
-
-If you already have Python 3.12 or later, you can use `pip`:
-
-```sh
-pip install xlscriptpy
-```
-
-To add xlscript to a Python project that uses uv, run `uv add xlscriptpy`.
-
-## From source
-
-The source files for xlscript can be downloaded from the [GitHub repo](https://github.com/dunlopWill/xlscript).
-
-You can either clone the public repository:
-
-```sh
-git clone https://github.com/dunlopWill/xlscript
-```
-
-Or download the [tarball](https://github.com/dunlopWill/xlscript/tarball/main):
-
-```sh
-curl -OJL https://github.com/dunlopWill/xlscript/tarball/main
-```
-
-Once you have a copy of the source, you can install it with:
-
-```sh
-cd xlscript
-uv sync
-```
