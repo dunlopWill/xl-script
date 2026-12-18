@@ -95,7 +95,7 @@ These work with any agent that can run commands, with or without the skill:
 | Command | What the agent gets |
 | --- | --- |
 | `xlscript --check script.xlscript` | Every mistake, with its line and column, without running the script. The exit code is 1 if there are any. |
-| `xlscript script.xlscript` | The results. The exit code is still 0 if a result is an error such as `#N/A`, so the agent needs to read the output. |
+| `xlscript script.xlscript` | The results. The exit code is 1 if a printed result is an error such as `#N/A`. An error stored in a variable and never printed doesn't change the exit code, so the agent still needs to read the output. |
 | `xlscript --lsp` | A [language server](usage.md#get-help-in-your-editor), for agents that can connect to one. It reports mistakes and describes functions. |
 
 The skill includes a small program that asks the language server about functions, so the agent can look up what your version supports instead of guessing.

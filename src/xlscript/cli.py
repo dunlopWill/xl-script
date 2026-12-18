@@ -4,7 +4,9 @@ import sys
 from pathlib import Path
 from typing import Annotated
 
+import numpy as np
 import typer
+from formulas.tokens.operand import XlError
 from rich.console import Console
 
 from xlscript import fixes
@@ -17,15 +19,29 @@ names = {}
 variables = {}  # How each name was typed, and the arguments it takes if it's a function.
 
 
-def run_line(line):
+def evaluate(line):
+    """Run one line. Return its result, or None if it assigns a variable."""
     name, expr = split_assignment(line)
     f = parse(expr)[1].compile()
     result = f(*[names[n] for n in f.inputs])
     if name:
         names[name.upper()] = result
         variables[name.upper()] = define(name, expr, variables)
-    else:
+        return None
+    return result
+
+
+def run_line(line):
+    if (result := evaluate(line)) is not None:
         print(result)
+
+
+def contains_error(value):
+    """Whether a result is an Excel error such as #DIV/0!, or an array with one anywhere inside it."""
+    if isinstance(value, XlError):
+        return True
+    # Arrays can hold other arrays: {1, 1/0} gives Array([[1, Array(#DIV/0!)]]).
+    return isinstance(value, np.ndarray) and any(contains_error(item) for item in value.flat)
 
 
 def defined_variables():
@@ -37,19 +53,33 @@ def find_mistakes(path, text):
 
 
 def run_file(path):
-    """Run a script. If it has mistakes, exit with a list of them instead of running any of it."""
+    """Run a script. If it has mistakes, exit with a list of them instead of running any of it.
+
+    Exit with 1 at the end if any printed result is an Excel error. Errors caught with IFERROR,
+    or stored in a variable and never printed, don't count.
+    """
     with open(path, encoding="utf-8") as file:
         text = file.read()
     if mistakes := find_mistakes(path, text):
         sys.exit("\n".join(mistakes))
+    failed = False
     for number, line in enumerate(text.split("\n"), 1):
         line = line.strip()
         if not line or line.startswith("#"):
             continue
         try:
-            run_line(line)
+            result = evaluate(line)
         except Exception as e:
             sys.exit(f"{path}:{number}: {e!r}")
+        if result is None:
+            continue
+        print(result)
+        if contains_error(result):
+            failed = True
+            sys.stdout.flush()  # So the message lands after the result when both go to one place.
+            print(f"{path}:{number}: the result is an error", file=sys.stderr)
+    if failed:
+        sys.exit(1)
 
 
 def check_file(path):

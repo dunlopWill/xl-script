@@ -31,7 +31,7 @@ If `xlscript` isn't installed, or lacks the `lsp` extra, use `uv run --no-projec
 1. **Look up the functions** you plan to use. Many Excel functions are missing (`SEQUENCE`, `OFFSET` and `INDIRECT`, for example). Done when the lookup has shown every function you'll call.
 2. **Write the script** in three parts: inputs, calculations, then output. Name each intermediate step.
 3. **Check it** with `xlscript --check file.xlscript`, which reports every mistake as `file:line:column: message` without running anything. If your editor tools are connected to the language server, its diagnostics are the same check. Done when it prints `No mistakes found`.
-4. **Run it** with `xlscript file.xlscript` and read every line of the output. **The exit code is 0 even when a result is `#N/A`, `#VALUE!` or `#DIV/0!`**, and an error stored in a variable prints nothing. Done when no unintended error value appears and you have confirmed the key figures independently. To trace a wrong result, put variable names on their own lines in a temporary copy.
+4. **Run it** with `xlscript file.xlscript` and read every line of the output. The exit code is 1 if a printed result is `#N/A`, `#VALUE!` or `#DIV/0!`, but **an error stored in a variable prints nothing and doesn't change the exit code**. Done when no unintended error value appears and you have confirmed the key figures independently. To trace a wrong result, put variable names on their own lines in a temporary copy.
 
 ## Example
 
