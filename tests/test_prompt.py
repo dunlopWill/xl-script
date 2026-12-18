@@ -1,4 +1,4 @@
-"""Tests for `xl_script.prompt`."""
+"""Tests for `xlscript.prompt`."""
 
 import pytest
 from prompt_toolkit.application import create_app_session
@@ -7,8 +7,8 @@ from prompt_toolkit.document import Document
 from prompt_toolkit.input import create_pipe_input
 from prompt_toolkit.output import DummyOutput
 
-from xl_script.analysis import Variable
-from xl_script.prompt import ScriptCompleter, argument_hint, create_prompt
+from xlscript.analysis import Variable
+from xlscript.prompt import ScriptCompleter, argument_hint, create_prompt
 
 
 def completions(text, cursor=None, requested=False):

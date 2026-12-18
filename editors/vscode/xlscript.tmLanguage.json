@@ -1,7 +1,7 @@
 {
-  "name": "xl-script",
+  "name": "xlscript",
   "scopeName": "source.xlscript",
-  "comment": "Colours a script until the language server starts, and the examples in hovers. Follows TOKEN in src/xl_script/analysis.py.",
+  "comment": "Colours a script until the language server starts, and the examples in hovers. Follows TOKEN in src/xlscript/analysis.py.",
   "patterns": [
     { "name": "comment.line.number-sign.xlscript", "match": "^\\s*#.*$" },
     {

@@ -1,8 +1,8 @@
-"""Tests for `xl_script.fixes`."""
+"""Tests for `xlscript.fixes`."""
 
 import pytest
 
-from xl_script import cli
+from xlscript import cli
 
 
 def result(formula, capsys):

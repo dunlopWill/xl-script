@@ -1,6 +1,6 @@
 # Usage
 
-This page covers every way to run xl-script. If you're new to scripting, start with the [tutorial](tutorial.md).
+This page covers every way to run xlscript. If you're new to scripting, start with the [tutorial](tutorial.md).
 
 ## Run a script
 
@@ -20,7 +20,7 @@ TRIM("  thanks   for your order  ")
 Then run it:
 
 ```sh
-xl_script script.xlscript
+xlscript script.xlscript
 ```
 
 It prints the result of each line that isn't a variable:
@@ -39,7 +39,7 @@ Blank lines and lines starting with `#` are ignored. The script is [checked for 
 Add `--check` to look for mistakes without running the script:
 
 ```sh
-xl_script --check script.xlscript
+xlscript --check script.xlscript
 ```
 
 It lists every mistake it finds, with the line and column:
@@ -69,7 +69,7 @@ To install this and the editor support together, use `'xlscriptpy[lsp,tables]'`.
 
 ## Get help in your editor
 
-xl-script has a language server, which colours your script, underlines mistakes, suggests variables and functions, and explains functions as you type. Install it with the `lsp` extra:
+xlscript has a language server, which colours your script, underlines mistakes, suggests variables and functions, and explains functions as you type. Install it with the `lsp` extra:
 
 ```sh
 uv tool install 'xlscriptpy[lsp]'
@@ -90,7 +90,7 @@ vim.api.nvim_create_autocmd("FileType", {
 })
 
 vim.lsp.config("xlscript", {
-  cmd = { "xl_script", "--lsp" },
+  cmd = { "xlscript", "--lsp" },
   filetypes = { "xlscript" },
 })
 vim.lsp.enable("xlscript")
@@ -100,24 +100,26 @@ Then open a `.xlscript` file. Press `K` on a function to see what it does. If no
 
 ### VS Code
 
-The extension isn't in the Marketplace yet, so build it from a copy of the [repository](https://github.com/dunlopWill/xl-script). This needs Node.js and [just](https://just.systems):
+Install the [xlscript extension](https://marketplace.visualstudio.com/items?itemName=WillDunlop.xlscript) from the Visual Studio Marketplace, or run this in a terminal:
 
 ```sh
-just vscode-install
+code --install-extension WillDunlop.xlscript
 ```
 
-Then open a `.xlscript` file. Press the play button at the top right, or Ctrl+F5, to save and run it. Point at a function to see what it does. If VS Code can't find `xl_script`, set `xlscript.path` in your settings to its full path.
+You can also search for **xlscript** in the Extensions view in VS Code.
+
+Then open a `.xlscript` file. Press the play button at the top right, or Ctrl+F5, to save and run it. Point at a function to see what it does. If VS Code can't find `xlscript`, set `xlscript.path` in your settings to its full path.
 
 ### Other editors
 
-Set up a language server for `.xlscript` files that runs `xl_script --lsp` and communicates over standard input and output.
+Set up a language server for `.xlscript` files that runs `xlscript --lsp` and communicates over standard input and output.
 
 ## Use the REPL
 
-Run `xl_script` without a file to type formulas one at a time. Press Enter on an empty line to quit. If a line has a mistake, the REPL explains it and you can try again.
+Run `xlscript` without a file to type formulas one at a time. Press Enter on an empty line to quit. If a line has a mistake, the REPL explains it and you can try again.
 
 ```text
-$ xl_script
+$ xlscript
 > price = 20
 > price * 3
 60.0
@@ -132,7 +134,7 @@ You can also [try it in your browser](try-it.md).
 ## Use it from Python
 
 ```pyodide session="demo" install="xlscriptpy"
-from xl_script.cli import run_line
+from xlscript.cli import run_line
 
 run_line('name = "  hello   world  "')
 run_line("TRIM(name)")

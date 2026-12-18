@@ -1,4 +1,4 @@
-"""Tests for `xl_script.lsp`, talking to a real server process like an editor does."""
+"""Tests for `xlscript.lsp`, talking to a real server process like an editor does."""
 
 import asyncio
 import sys
@@ -7,7 +7,7 @@ import pytest
 from lsprotocol import types
 from pygls.lsp.client import LanguageClient
 
-from xl_script.analysis import CATALOGUE, HIGHLIGHT_KINDS, signature_text
+from xlscript.analysis import CATALOGUE, HIGHLIGHT_KINDS, signature_text
 
 URI = "file:///script.xlscript"
 
@@ -23,7 +23,7 @@ def with_server(text, use, capabilities=None):
         def receive(params):
             published.put_nowait(params)
 
-        await client.start_io(sys.executable, "-m", "xl_script", "--lsp")
+        await client.start_io(sys.executable, "-m", "xlscript", "--lsp")
         await client.initialize_async(types.InitializeParams(capabilities=capabilities or types.ClientCapabilities()))
         client.initialized(types.InitializedParams())
         client.text_document_did_open(types.DidOpenTextDocumentParams(types.TextDocumentItem(URI, "xlscript", 1, text)))

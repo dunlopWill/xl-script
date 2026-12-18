@@ -1,11 +1,11 @@
-"""Tests for the `xl_script` command."""
+"""Tests for the `xlscript` command."""
 
 import sys
 
 import pytest
 from typer.testing import CliRunner
 
-from xl_script import cli
+from xlscript import cli
 
 runner = CliRunner()
 
@@ -134,7 +134,7 @@ def test_repl_runs_each_pasted_line(monkeypatch, capsys):
 
 
 def test_lsp_explains_missing_packages(monkeypatch):
-    monkeypatch.delitem(sys.modules, "xl_script.lsp", raising=False)
+    monkeypatch.delitem(sys.modules, "xlscript.lsp", raising=False)
     monkeypatch.setitem(sys.modules, "pygls", None)
     monkeypatch.setitem(sys.modules, "lsprotocol", None)
 

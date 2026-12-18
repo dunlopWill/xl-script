@@ -5,7 +5,7 @@ These are the functions you can use in a script. Use your browser's find (Ctrl+F
 Arguments in `[brackets]` are optional, and `...` means you can add as many more as you like.
 
 ```python exec="true" idprefix=""
-from xl_script.analysis import CATALOGUE, COMMON_FUNCTIONS, signature_text
+from xlscript.analysis import CATALOGUE, COMMON_FUNCTIONS, signature_text
 
 
 def print_table(names):

@@ -1,4 +1,4 @@
-// Script editor and REPL input: CodeMirror, with colours, mistakes and help from xl_script.analysis.
+// Script editor and REPL input: CodeMirror, with colours, mistakes and help from xlscript.analysis.
 import {
   acceptCompletion,
   autocompletion,

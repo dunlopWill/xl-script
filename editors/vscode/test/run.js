@@ -1,4 +1,4 @@
-// Runs suite.js inside a real VS Code, with its own empty profile. Needs `code` and `xl_script` on the PATH.
+// Runs suite.js inside a real VS Code, with its own empty profile. Needs `code` and `xlscript` on the PATH.
 const { spawn } = require("node:child_process");
 const { existsSync, mkdtempSync, readFileSync, rmSync } = require("node:fs");
 const { tmpdir } = require("node:os");

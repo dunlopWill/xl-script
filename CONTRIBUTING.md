@@ -8,7 +8,7 @@ You can contribute in many ways:
 
 ### Report Bugs
 
-Report bugs at https://github.com/dunlopWill/xl_script/issues.
+Report bugs at https://github.com/dunlopWill/xlscript/issues.
 
 If you are reporting a bug, please include:
 
@@ -26,7 +26,7 @@ Look through the GitHub issues for features. Anything tagged with "enhancement" 
 
 ### Write Documentation
 
-xl-script could always use more documentation, whether as part of the official docs, in docstrings, or even on the web in blog posts, articles, and such.
+xlscript could always use more documentation, whether as part of the official docs, in docstrings, or even on the web in blog posts, articles, and such.
 
 To preview the docs locally:
 
@@ -38,7 +38,7 @@ This starts a local server at http://localhost:8000 with live reload. Edit files
 
 ### Submit Feedback
 
-The best way to send feedback is to file an issue at https://github.com/dunlopWill/xl_script/issues.
+The best way to send feedback is to file an issue at https://github.com/dunlopWill/xlscript/issues.
 
 If you are proposing a feature:
 
@@ -48,19 +48,19 @@ If you are proposing a feature:
 
 ## Get Started!
 
-Ready to contribute? Here's how to set up `xl_script` for local development.
+Ready to contribute? Here's how to set up `xlscript` for local development.
 
-1. Fork the `xl_script` repo on GitHub.
+1. Fork the `xlscript` repo on GitHub.
 2. Clone your fork locally:
 
    ```sh
-   git clone git@github.com:your_name_here/xl_script.git
+   git clone git@github.com:your_name_here/xlscript.git
    ```
 
 3. Install your local copy with uv:
 
    ```sh
-   cd xl_script/
+   cd xlscript/
    uv sync
    ```
 

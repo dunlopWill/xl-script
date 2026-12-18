@@ -1,4 +1,4 @@
-# Justfile for xl-script
+# Justfile for xlscript
 
 # Show available commands
 list:

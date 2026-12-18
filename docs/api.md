@@ -1,3 +1,3 @@
 # API Reference
 
-::: xl_script
+::: xlscript

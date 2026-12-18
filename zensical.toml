@@ -1,8 +1,8 @@
 [project]
-site_name = "xl-script"
+site_name = "xlscript"
 site_url = "https://docs.xlscript.org/"
-repo_url = "https://github.com/dunlopWill/xl-script"
-repo_name = "dunlopWill/xl-script"
+repo_url = "https://github.com/dunlopWill/xlscript"
+repo_name = "dunlopWill/xlscript"
 
 extra_css = ["stylesheets/repl.css"]
 
